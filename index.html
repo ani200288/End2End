@@ -7,10 +7,11 @@
   <style>
     * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 16px; }
-    .container { max-width: 1280px; margin: 0 auto; }
+    .container { max-width: 1320px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
     h1 { font-size: 20px; margin: 0; color: #1e293b; }
     .sub { color: #64748b; font-size: 13px; margin-top: 2px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; padding: 12px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 14px; }
     input, select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff; }
     select { font-weight: 600; color: #1e293b; }
@@ -18,12 +19,14 @@
     button { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
     button:hover { background: #f1f5f9; }
     button.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+    button.danger { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+    button.danger:hover { background: #fee2e2; }
     .table-wrap { overflow-x: auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-    table { width: 100%; border-collapse: collapse; min-width: 780px; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
-    th { background: #1e293b; color: #fff; position: sticky; top: 0; z-index: 2; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; vertical-align: middle; }
+    th { background: #1e293b; color: #fff; position: sticky; top: 0; z-index: 2; white-space: nowrap; }
     .badge-zero { margin-left: 6px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
-    .dept-pill { background: #e0e7ff; color: #3730a3; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; display: inline-block; }
+    .dept-pill { background: #e0e7ff; color: #3730a3; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; display: inline-block; white-space: nowrap; }
     .status { text-align: center; padding: 40px; color: #64748b; font-size: 14px; }
   </style>
 </head>
@@ -34,7 +37,11 @@
       <h1>🚚 RFID Truck Stock Finder</h1>
       <div class="sub" id="summary">Connecting to database...</div>
     </div>
-    <button onclick="loadTrucks()">🔄 Refresh Data</button>
+    <div class="header-actions">
+      <button onclick="loadTrucks()">🔄 Refresh</button>
+      <button class="danger" onclick="deleteSelectedTruck()">🗑️ Delete Truck</button>
+      <button class="danger" onclick="clearAllDatabase()">⚠️ Clear All Data</button>
+    </div>
   </header>
 
   <div class="bar">
@@ -73,33 +80,57 @@
 </div>
 
 <script>
-  // === PASTE YOUR SUPABASE CREDENTIALS HERE ===
-  const SUPABASE_URL = 'https://zjpxcnzdbvuhuachbtfq.supabase.co';
+  const SUPABASE_URL = 'https://' + 'zjpxcnzdbvuhuachbtfq' + '.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqcHhjbnpkYnZ1aHVhY2hidGZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDcwMjgsImV4cCI6MjExMzI4MzAyOH0.Qw0P9_4VmRYAYtzHavtSU3OK2Nt19ivKgpWCOfPDc_U';
-  // ===========================================
 
   let currentItems = [];
   let onlyZero = false;
   let currentSort = { key: 'sort_stock', asc: true };
 
   const headers = {
-    'apikey': SUPABASE_ANON_KEY,
-    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+    'apikey': SUPABASE_ANON_KEY
   };
 
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  async function sbFetch(path) {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers });
+  async function sbFetch(path, options = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...options,
+      headers: { ...headers, ...(options.headers || {}) }
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (res.status === 204 || options.method === 'DELETE') return null;
     return res.json();
+  }
+
+  async function deleteSelectedTruck() {
+    const truck = document.getElementById('truckSelect').value;
+    if (!truck) return alert('No truck selected.');
+    if (!confirm(`Delete all items for Truck ${truck}?`)) return;
+    try {
+      await sbFetch(`truck_items?truck_number=eq.${encodeURIComponent(truck)}`, { method: 'DELETE' });
+      await loadTrucks();
+    } catch (err) {
+      alert('Failed to delete truck — make sure you ran the DELETE SQL policy in Supabase.');
+      console.error(err);
+    }
+  }
+
+  async function clearAllDatabase() {
+    if (!confirm('⚠️ Are you sure you want to delete ALL trucks and items from the database?')) return;
+    try {
+      await sbFetch('truck_items?id=gt.0', { method: 'DELETE' });
+      await loadTrucks();
+    } catch (err) {
+      alert('Failed to clear database — make sure you ran the DELETE SQL policy in Supabase.');
+      console.error(err);
+    }
   }
 
   async function loadTrucks() {
     const summaryEl = document.getElementById('summary');
     const truckSel = document.getElementById('truckSelect');
     try {
-      // Fetch distinct trucks ordered by most recently scraped
       const rows = await sbFetch('truck_items?select=truck_number,created_at&order=created_at.desc&limit=5000');
       const seen = new Map();
       for (const r of rows) {
@@ -108,8 +139,11 @@
 
       if (seen.size === 0) {
         truckSel.innerHTML = '<option value="">No trucks uploaded yet</option>';
-        summaryEl.textContent = 'Run your Tampermonkey scraper to populate trucks.';
-        document.getElementById('tb').innerHTML = '<tr><td colspan="9" class="status">No data found yet.</td></tr>';
+        document.getElementById('deptSelect').innerHTML = '<option value="">All Departments</option>';
+        document.getElementById('famFilter').innerHTML = '<option value="">All Families</option>';
+        document.getElementById('btnZero').textContent = '🚩 0 Stock Only (0)';
+        summaryEl.textContent = 'Database is empty. Run your Tampermonkey scraper to add trucks.';
+        document.getElementById('tb').innerHTML = '<tr><td colspan="9" class="status">No trucks found.</td></tr>';
         return;
       }
 
@@ -123,7 +157,7 @@
       await onTruckChange();
     } catch (err) {
       console.error(err);
-      summaryEl.textContent = '❌ Connection error — check your SUPABASE_URL and SUPABASE_ANON_KEY.';
+      summaryEl.textContent = '❌ Connection error — check your SUPABASE_ANON_KEY.';
     }
   }
 
@@ -134,7 +168,6 @@
 
     currentItems = await sbFetch(`truck_items?truck_number=eq.${encodeURIComponent(truck)}&order=sort_stock.asc&limit=5000`);
 
-    // Populate Department dropdown for this truck
     const depts = [...new Set(currentItems.map(i => i.department).filter(Boolean))].sort();
     const deptSel = document.getElementById('deptSelect');
     deptSel.innerHTML = `<option value="">All Departments (${depts.length})</option>` +
@@ -147,7 +180,6 @@
     const dept = document.getElementById('deptSelect').value;
     const scoped = dept ? currentItems.filter(i => i.department === dept) : currentItems;
 
-    // Populate Family dropdown based on selected department
     const families = [...new Set(scoped.map(i => i.family).filter(Boolean))].sort();
     const famSel = document.getElementById('famFilter');
     famSel.innerHTML = `<option value="">All Families (${families.length})</option>` +
@@ -204,23 +236,28 @@
       return;
     }
 
-    tb.innerHTML = filtered.map(r => `
-      <tr style="${r.is_zero_stock ? 'background:#fef2f2;' : ''}">
-        <td>${r.img ? `<img src="${esc(r.img)}" loading="lazy" style="width:46px;height:46px;object-fit:contain;border-radius:6px;">` : ''}</td>
-        <td><span class="dept-pill">${esc(r.department)}</span></td>
-        <td><strong>${esc(r.code)}</strong></td>
-        <td>
-          <div style="font-weight:600;">${esc(r.product)}</div>
-          <div style="font-size:11px;color:#64748b;margin-top:2px;">${[r.universe, r.sport, r.family, r.sub_family].filter(Boolean).map(esc).join(' › ')}</div>
-        </td>
-${esc(r.family)}
-${esc(r.sub_family)}
-${esc(r.price)}
-${r.expected ?? ''}
-${r.is_zero_stock ? '0 STOCK' : ''}
-`).join('');
-}
-loadTrucks();
+    tb.innerHTML = filtered.map(r => {
+      const bg = r.is_zero_stock ? 'background:#fef2f2;' : '';
+      const imgCell = r.img ? `<img src="${esc(r.img)}" loading="lazy" style="width:46px;height:46px;object-fit:contain;border-radius:6px;">` : '';
+      const crumbs = [r.universe, r.sport, r.family, r.sub_family].filter(Boolean).map(esc).join(' › ');
+      const stockColor = r.is_zero_stock ? '#dc2626' : '#0f172a';
+      const zeroBadge = r.is_zero_stock ? '<span class="badge-zero">0 STOCK</span>' : '';
+
+      return `<tr style="${bg}">` +
+        `<td>${imgCell}</td>` +
+        `<td><span class="dept-pill">${esc(r.department)}</span></td>` +
+        `<td><strong>${esc(r.code)}</strong></td>` +
+        `<td><div style="font-weight:600;">${esc(r.product)}</div><div style="font-size:11px;color:#64748b;margin-top:2px;">${crumbs}</div></td>` +
+        `<td>${esc(r.family)}</td>` +
+        `<td>${esc(r.sub_family)}</td>` +
+        `<td><strong>${esc(r.price)}</strong></td>` +
+        `<td>${r.expected ?? ''}</td>` +
+        `<td><strong style="font-size:14px;color:${stockColor};">${esc(r.stock)}</strong>${zeroBadge}</td>` +
+      `</tr>`;
+    }).join('');
+  }
+
+  loadTrucks();
 </script>
 </body>
 </html>
