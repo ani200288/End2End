@@ -7,51 +7,135 @@
   <link href="css/bootstrap.min.css" rel="stylesheet">
   <style>
     :root {
-      --decathlon-blue: #0082c3;
-      --decathlon-dark: #004876;
+      --decathlon-blue: #3643BA;
+      --decathlon-dark: #26308E;
+      --decathlon-tint: #EEF0FC;
     }
     body {
-      background-color: #f1f5f9;
+      background-color: #F4F5FA;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #111827;
     }
     .navbar-sport {
-      background: linear-gradient(135deg, var(--decathlon-dark), var(--decathlon-blue));
+      background: linear-gradient(135deg, var(--decathlon-blue), var(--decathlon-dark));
     }
     .kpi-card {
-      border: none;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(54, 67, 186, 0.06);
+      background: #fff;
+    }
+    .text-decathlon {
+      color: var(--decathlon-blue) !important;
+    }
+    .border-decathlon {
+      border-color: var(--decathlon-blue) !important;
     }
     .filter-card {
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(54, 67, 186, 0.06);
+      background: #fff;
+    }
+    .filter-card .form-select,
+    .filter-card .form-control,
+    .filter-card .input-group-text {
+      border-radius: 10px;
+      border-color: #D1D5DB;
+      font-size: 0.88rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+    .filter-card .form-select {
+      background-color: #F9FAFB;
+      cursor: pointer;
+    }
+    .filter-card .form-select:hover,
+    .filter-card .form-control:hover {
+      border-color: var(--decathlon-blue);
+    }
+    .filter-card .form-select:focus,
+    .filter-card .form-control:focus {
+      border-color: var(--decathlon-blue);
+      box-shadow: 0 0 0 3px rgba(54, 67, 186, 0.16);
+      background-color: #fff;
+    }
+    .input-group > .input-group-text {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      background-color: var(--decathlon-tint);
+      color: var(--decathlon-blue);
+      font-weight: 700;
+    }
+    .input-group > .form-control {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    .btn-pill {
+      border-radius: 999px;
+      padding: 0.42rem 0.95rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-sort {
+      border: 1px solid #D1D5DB;
+      background-color: #F9FAFB;
+      color: #374151;
+    }
+    .btn-sort:hover {
+      border-color: var(--decathlon-blue);
+      background-color: var(--decathlon-tint);
+      color: var(--decathlon-blue);
+    }
+    .btn-sort.active-sort {
+      background-color: var(--decathlon-blue);
+      border-color: var(--decathlon-blue);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(54, 67, 186, 0.25);
+    }
+    .btn-nav-refresh {
+      background-color: #fff;
+      color: var(--decathlon-blue);
       border: none;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border-radius: 999px;
+      padding: 0.38rem 0.95rem;
+    }
+    .btn-nav-refresh:hover {
+      background-color: var(--decathlon-tint);
+      color: var(--decathlon-dark);
+    }
+    .btn-nav-outline {
+      border-radius: 999px;
+      padding: 0.38rem 0.95rem;
     }
     .table-card {
-      border: none;
-      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
     .table thead th {
-      background-color: #1e293b;
+      background-color: var(--decathlon-dark);
       color: #fff;
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       border: none;
       white-space: nowrap;
       position: sticky;
       top: 0;
       z-index: 2;
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
     }
     .table tbody td {
       vertical-align: middle;
       font-size: 0.9rem;
     }
     .row-zero {
-      background-color: #fef2f2 !important;
+      background-color: #FEF2F2 !important;
     }
     .prod-thumb {
       width: 52px;
@@ -59,7 +143,7 @@
       object-fit: contain;
       border-radius: 8px;
       background: #fff;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #E5E7EB;
       cursor: pointer;
       transition: transform 0.15s ease;
     }
@@ -67,10 +151,11 @@
       transform: scale(1.08);
     }
     .dept-badge {
-      background-color: #e0f2fe;
-      color: #0369a1;
-      font-weight: 600;
+      background-color: var(--decathlon-tint);
+      color: var(--decathlon-blue);
+      font-weight: 700;
       font-size: 0.75rem;
+      padding: 0.4em 0.75em;
     }
     .m-label {
       display: none;
@@ -80,6 +165,7 @@
       .table-card {
         background: transparent !important;
         box-shadow: none !important;
+        border: none !important;
       }
       .table, .table thead, .table tbody, .table tr, .table td {
         display: block;
@@ -90,11 +176,11 @@
       }
       .table tbody tr {
         background: #fff;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E5E7EB;
         border-radius: 14px;
         padding: 12px;
         margin-bottom: 12px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        box-shadow: 0 2px 6px rgba(54, 67, 186, 0.06);
         display: grid;
         grid-template-columns: 68px 1fr auto;
         grid-template-areas:
@@ -118,29 +204,29 @@
       td:nth-child(1) .prod-thumb { width: 68px; height: 68px; }
       td:nth-child(2) { grid-area: dept; }
       td:nth-child(3) { grid-area: code; font-size: 1rem; }
-      td:nth-child(4) { grid-area: prod; padding-top: 8px !important; margin-top: 2px; border-top: 1px dashed #e2e8f0 !important; }
-      td:nth-child(5) { grid-area: fam; font-size: 0.8rem; color: #475569; }
-      td:nth-child(6) { grid-area: subfam; font-size: 0.8rem; color: #475569; text-align: right; }
+      td:nth-child(4) { grid-area: prod; padding-top: 8px !important; margin-top: 2px; border-top: 1px dashed #E5E7EB !important; }
+      td:nth-child(5) { grid-area: fam; font-size: 0.8rem; color: #4B5563; }
+      td:nth-child(6) { grid-area: subfam; font-size: 0.8rem; color: #4B5563; text-align: right; }
       td:nth-child(7) { grid-area: price; font-size: 1rem; margin-top: 4px; }
       td:nth-child(8) { grid-area: exp; font-size: 0.85rem; text-align: right; margin-top: 4px; }
       td:nth-child(9) { grid-area: stock; text-align: right; align-self: start; }
-      .m-label { display: inline; color: #64748b; font-size: 0.78rem; font-weight: 500; }
+      .m-label { display: inline; color: #6B7280; font-size: 0.78rem; font-weight: 500; }
       td:nth-child(9) .badge { display: block; margin-top: 4px; width: fit-content; margin-left: auto; }
     }
   </style>
 </head>
 <body>
 
-  <nav class="navbar navbar-dark navbar-sport shadow-sm mb-3">
+  <nav class="navbar navbar-dark navbar-sport shadow-sm mb-3 py-2">
     <div class="container-fluid px-3 px-md-4" style="max-width: 1380px;">
       <div class="d-flex flex-column">
-        <span class="navbar-brand fw-bold mb-0 h1">RFID Truck Stock Finder</span>
+        <span class="navbar-brand fw-bold mb-0 h1 tracking-tight">DECATHLON • RFID Truck Finder</span>
         <small class="text-white-50" id="summary">Connecting to database...</small>
       </div>
       <div class="d-flex gap-2 mt-2 mt-sm-0">
-        <button class="btn btn-light btn-sm fw-semibold" onclick="loadTrucks()">Refresh</button>
-        <button class="btn btn-outline-light btn-sm fw-semibold" onclick="deleteSelectedTruck()">Delete Truck</button>
-        <button class="btn btn-danger btn-sm fw-semibold" onclick="clearAllDatabase()">Clear All</button>
+        <button class="btn btn-nav-refresh btn-sm fw-bold shadow-sm" onclick="loadTrucks()">Refresh</button>
+        <button class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold" onclick="deleteSelectedTruck()">Delete Truck</button>
+        <button class="btn btn-danger btn-nav-outline btn-sm fw-semibold" onclick="clearAllDatabase()">Clear All</button>
       </div>
     </div>
   </nav>
@@ -149,9 +235,9 @@
 
     <div class="row g-2 g-md-3 mb-3">
       <div class="col-4">
-        <div class="card kpi-card p-2 p-md-3">
+        <div class="card kpi-card p-2 p-md-3 border-start border-decathlon border-4">
           <div class="text-muted small fw-semibold">Showing Items</div>
-          <div class="fs-4 fw-bold text-dark" id="kpiTotal">0</div>
+          <div class="fs-4 fw-bold text-decathlon" id="kpiTotal">0</div>
         </div>
       </div>
       <div class="col-4">
@@ -161,9 +247,9 @@
         </div>
       </div>
       <div class="col-4">
-        <div class="card kpi-card p-2 p-md-3">
+        <div class="card kpi-card p-2 p-md-3 border-start border-dark border-4">
           <div class="text-muted small fw-semibold">Expected Units</div>
-          <div class="fs-4 fw-bold text-primary" id="kpiExpected">0</div>
+          <div class="fs-4 fw-bold text-dark" id="kpiExpected">0</div>
         </div>
       </div>
     </div>
@@ -184,7 +270,7 @@
           <input id="q" type="search" class="form-control" placeholder="Search code, product, family..." oninput="applyFilters()">
         </div>
         <div class="col-12 col-md-3">
-          <select id="famFilter" class="form-select" onchange="applyFilters()">
+          <select id="famFilter" class="form-select fw-medium" onchange="applyFilters()">
             <option value="">All Families</option>
           </select>
         </div>
@@ -201,11 +287,11 @@
             <input id="maxP" type="number" step="0.01" class="form-control" placeholder="Max Price" oninput="applyFilters()">
           </div>
         </div>
-        <div class="col-12 col-md-8 d-flex flex-wrap gap-2 justify-content-md-end">
-          <button id="btnZero" class="btn btn-outline-danger btn-sm fw-semibold" onclick="toggleZero()">0 Stock Only (0)</button>
-          <button class="btn btn-outline-secondary btn-sm fw-semibold" onclick="sortBy('sort_stock', true)">Stock: Low → High</button>
-          <button class="btn btn-outline-secondary btn-sm fw-semibold" onclick="sortBy('price_num', false)">Price: High → Low</button>
-          <button class="btn btn-outline-secondary btn-sm fw-semibold" onclick="sortBy('price_num', true)">Price: Low → High</button>
+        <div class="col-12 col-md-8 d-flex flex-wrap gap-2 justify-content-md-end mt-2 mt-md-0">
+          <button id="btnZero" class="btn btn-outline-danger btn-pill" onclick="toggleZero()">0 Stock Only (0)</button>
+          <button class="btn btn-sort btn-pill active-sort" onclick="sortBy('sort_stock', true, this)">Stock: Low → High</button>
+          <button class="btn btn-sort btn-pill" onclick="sortBy('price_num', false, this)">Price: High → Low</button>
+          <button class="btn btn-sort btn-pill" onclick="sortBy('price_num', true, this)">Price: Low → High</button>
         </div>
       </div>
     </div>
