@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://' + 'zjpxcnzdbvuhuachbtfq' + '.supabase.co';
-const SUPABASE_ANON_KEY = 'PASTE_YOUR_API_KEY_HERE';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqcHhjbnpkYnZ1aHVhY2hidGZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDcwMjgsImV4cCI6MjExMzI4MzAyOH0.Qw0P9_4VmRYAYtzHavtSU3OK2Nt19ivKgpWCOfPDc_U';
 
 let currentItems = [];
 let onlyZero = false;
