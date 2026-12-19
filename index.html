@@ -89,13 +89,13 @@
 <div class="container">
   <header>
     <div>
-      <h1>🚚 RFID Truck Stock Finder</h1>
+      <h1> RFID Truck Stock Finder</h1>
       <div class="sub" id="summary">Connecting to database...</div>
     </div>
     <div class="header-actions">
-      <button onclick="loadTrucks()">🔄 Refresh</button>
-      <button class="danger" onclick="deleteSelectedTruck()">🗑️ Delete Truck</button>
-      <button class="danger" onclick="clearAllDatabase()">⚠️ Clear All Data</button>
+      <button onclick="loadTrucks()">Refresh</button>
+      <button class="danger" onclick="deleteSelectedTruck()"> Delete Truck</button>
+      <button class="danger" onclick="clearAllDatabase()"> Clear All Data</button>
     </div>
   </header>
 
@@ -106,7 +106,7 @@
     <select id="famFilter" onchange="applyFilters()"><option value="">All Families</option></select>
     <input id="minP" type="number" step="0.01" placeholder="Min Price" oninput="applyFilters()">
     <input id="maxP" type="number" step="0.01" placeholder="Max Price" oninput="applyFilters()">
-    <button id="btnZero" onclick="toggleZero()">🚩 0 Stock Only (0)</button>
+    <button id="btnZero" onclick="toggleZero()"> 0 Stock Only (0)</button>
     <button onclick="sortBy('sort_stock', true)">Stock: Low → High</button>
     <button onclick="sortBy('price_num', false)">Price: High → Low</button>
     <button onclick="sortBy('price_num', true)">Price: Low → High</button>
@@ -196,7 +196,7 @@
         truckSel.innerHTML = '<option value="">No trucks uploaded yet</option>';
         document.getElementById('deptSelect').innerHTML = '<option value="">All Departments</option>';
         document.getElementById('famFilter').innerHTML = '<option value="">All Families</option>';
-        document.getElementById('btnZero').textContent = '🚩 0 Stock Only (0)';
+        document.getElementById('btnZero').textContent = ' 0 Stock Only (0)';
         summaryEl.textContent = 'Database is empty. Run your Tampermonkey scraper to add trucks.';
         document.getElementById('tb').innerHTML = '<tr><td colspan="9" class="status">No trucks found.</td></tr>';
         return;
@@ -212,7 +212,7 @@
       await onTruckChange();
     } catch (err) {
       console.error(err);
-      summaryEl.textContent = '❌ Connection error — check your SUPABASE_ANON_KEY.';
+      summaryEl.textContent = ' Connection error — check your SUPABASE_ANON_KEY.';
     }
   }
 
@@ -264,7 +264,7 @@
 
     const deptScoped = dept ? currentItems.filter(i => i.department === dept) : currentItems;
     const totalZeroInScope = deptScoped.filter(i => i.is_zero_stock).length;
-    document.getElementById('btnZero').textContent = `🚩 0 Stock Only (${totalZeroInScope})`;
+    document.getElementById('btnZero').textContent = ` 0 Stock Only (${totalZeroInScope})`;
 
     const filtered = deptScoped.filter(r => {
       const p = Number(r.price_num) || 0;
