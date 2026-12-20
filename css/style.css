@@ -112,3 +112,80 @@
   font-size: 14px;
   font-weight: 700;
 }
+/* Remove the outer white box around the grid so individual cards stand out */
+.grid-wrapper, .table-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Individual separated card (matches your 2nd screenshot) */
+.prod-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.prod-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Subtle red border highlight for 0-stock items */
+.prod-card.card-zero {
+  border: 1.5px solid #f87171;
+  background: #fffafa;
+}
+
+/* Square product thumbnail */
+.prod-thumb-card {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  object-fit: contain;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* Department pill badge */
+.dept-badge {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+  font-size: 11px;
+  padding: 4px 10px;
+}
+
+/* 3 separate boxes at the bottom of each card (Price | Expected | CubeInStore) */
+.metric-box {
+  flex: 1;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.metric-label {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.metric-val {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
