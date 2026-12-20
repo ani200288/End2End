@@ -29,6 +29,22 @@ async function sbFetch(path, options = {}) {
   return res.json();
 }
 
+// Automatically fetches all pages in batches of 1,000 so large trucks never get cut off
+async function sbFetchAll(basePath) {
+  const pageSize = 1000;
+  let allRows = [];
+  let offset = 0;
+
+  while (true) {
+    const separator = basePath.includes('?') ? '&' : '?';
+    const batch = await sbFetch(`${basePath}${separator}limit=${pageSize}&offset=${offset}`);
+    allRows = allRows.concat(batch);
+    if (batch.length < pageSize) break;
+    offset += pageSize;
+  }
+  return allRows;
+}
+
 async function deleteSelectedTruck() {
   const truck = document.getElementById('truckSelect').value;
   if (!truck) return alert('No truck selected.');
@@ -57,7 +73,7 @@ async function loadTrucks() {
   const summaryEl = document.getElementById('summary');
   const truckSel = document.getElementById('truckSelect');
   try {
-    const rows = await sbFetch('truck_items?select=truck_number,created_at&order=created_at.desc&limit=5000');
+    const rows = await sbFetchAll('truck_items?select=truck_number,created_at&order=created_at.desc');
     const seen = new Map();
     for (const r of rows) {
       if (!seen.has(r.truck_number)) seen.set(r.truck_number, r.created_at);
@@ -72,7 +88,7 @@ async function loadTrucks() {
       document.getElementById('kpiZero').textContent = '0';
       document.getElementById('kpiExpected').textContent = '0';
       summaryEl.textContent = 'Database is empty. Run your Tampermonkey scraper to add trucks.';
-      document.getElementById('tb').innerHTML = '<tr><td colspan="9" class="text-center py-5 text-muted status-cell">No trucks found.</td></tr>';
+      document.getElementById('tb').innerHTML = '<div class="col-12 text-center py-5 text-muted">No trucks found.</div>';
       return;
     }
 
@@ -93,9 +109,9 @@ async function loadTrucks() {
 async function onTruckChange() {
   const truck = document.getElementById('truckSelect').value;
   if (!truck) return;
-  document.getElementById('tb').innerHTML = '<tr><td colspan="9" class="text-center py-5 text-muted status-cell">Loading truck items...</td></tr>';
+  document.getElementById('tb').innerHTML = '<div class="col-12 text-center py-5 text-muted">Loading truck items...</div>';
 
-  currentItems = await sbFetch(`truck_items?truck_number=eq.${encodeURIComponent(truck)}&order=sort_stock.asc&limit=5000`);
+  currentItems = await sbFetchAll(`truck_items?truck_number=eq.${encodeURIComponent(truck)}&order=sort_stock.asc`);
 
   const depts = [...new Set(currentItems.map(i => i.department).filter(Boolean))].sort();
   const deptSel = document.getElementById('deptSelect');
@@ -144,6 +160,7 @@ function applyFilters() {
   const totalZeroInScope = deptScoped.filter(i => i.is_zero_stock).length;
   document.getElementById('btnZero').textContent = `0 Stock Only (${totalZeroInScope})`;
 
+  // Still filters by code, product, family, and sub_family even though family text is hidden on the card
   const filtered = deptScoped.filter(r => {
     const p = Number(r.price_num) || 0;
     const okTxt = !q || `${r.code} ${r.product} ${r.family} ${r.sub_family}`.toLowerCase().includes(q);
@@ -171,30 +188,54 @@ function applyFilters() {
 
   const tb = document.getElementById('tb');
   if (filtered.length === 0) {
-    tb.innerHTML = '<tr><td colspan="9" class="text-center py-5 text-muted status-cell">No items match your current filters.</td></tr>';
+    tb.innerHTML = '<div class="col-12 text-center py-5 text-muted">No items match your current filters.</div>';
     return;
   }
 
   tb.innerHTML = filtered.map(r => {
-    const rowClass = r.is_zero_stock ? 'row-zero' : '';
+    const cardClass = r.is_zero_stock ? 'prod-card card-zero' : 'prod-card';
     const crumbs = [r.universe, r.sport, r.family, r.sub_family].filter(Boolean).map(esc).join(' › ');
-    const imgCell = r.img
-      ? `<img src="${esc(r.img)}" loading="lazy" class="prod-thumb" onclick="openImgModal('${esc(r.img)}', '${esc(r.code)}', '${esc(r.product)}', '${crumbs}')">`
-      : '';
-    const stockColor = r.is_zero_stock ? 'text-danger' : 'text-dark';
-    const zeroBadge = r.is_zero_stock ? '<span class="badge bg-danger ms-1">0 STOCK</span>' : '';
+    const imgHtml = r.img
+      ? `<img src="${esc(r.img)}" loading="lazy" class="prod-thumb-card" onclick="openImgModal('${esc(r.img)}', '${esc(r.code)}', '${esc(r.product)}', '${crumbs}')">`
+      : `<div class="prod-thumb-card d-flex align-items-center justify-content-center text-muted small">No Img</div>`;
 
-    return `<tr class="${rowClass}">` +
-      `<td>${imgCell}</td>` +
-      `<td><span class="badge rounded-pill dept-badge">${esc(r.department)}</span></td>` +
-      `<td><strong>${esc(r.code)}</strong></td>` +
-      `<td><div class="fw-semibold">${esc(r.product)}</div><div class="small text-muted">${crumbs}</div></td>` +
-      `<td>${esc(r.family)}</td>` +
-      `<td>${esc(r.sub_family)}</td>` +
-      `<td class="fw-bold">${esc(r.price)}</td>` +
-      `<td><span class="m-label">Expected: </span>${r.expected ?? ''}</td>` +
-      `<td><span class="m-label">Stock: </span><strong class="fs-6 ${stockColor}">${esc(r.stock)}</strong>${zeroBadge}</td>` +
-    `</tr>`;
+    const stockColor = r.is_zero_stock ? 'text-danger' : 'text-dark';
+    const zeroBadge = r.is_zero_stock ? '<span class="badge bg-danger ms-1" style="font-size:10px;">0</span>' : '';
+
+    return `
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="${cardClass}">
+          <div class="d-flex gap-3 align-items-start mb-2">
+            ${imgHtml}
+            <div class="flex-grow-1" style="min-width:0;">
+              <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                <span class="fw-bold text-primary" style="font-size:14px;">${esc(r.code)}</span>
+                <span class="badge rounded-pill dept-badge text-truncate" style="max-width:65%;">${esc(r.department)}</span>
+              </div>
+              <div class="fw-semibold text-dark" style="font-size:13.5px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                ${esc(r.product)}
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-auto pt-2 border-top">
+            <div class="metric-box">
+              <span class="metric-label">Price</span>
+              <span class="metric-val text-dark">${esc(r.price)}</span>
+            </div>
+            <div class="metric-box">
+            <div class="metric-box">
+              <span class="metric-label">Expected</span>
+              <span class="metric-val text-dark">${r.expected ?? 0}</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">CubeInStore</span>
+              <span class="metric-val ${stockColor}">${esc(r.stock)}${zeroBadge}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   }).join('');
 }
 
