@@ -35,25 +35,26 @@
   background: #f8fafc;
   border: 1px solid #f1f5f9;
   border-radius: 14px;
-  height: 185px;
+  height: 190px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 16px 14px;
+  padding: 32px 16px 14px;
   margin-bottom: 14px;
   overflow: hidden;
 }
 
+/* Updated: Forces small thumbnails to scale up cleanly inside the hero box */
 .dec-hero-img {
-  max-height: 145px;
-  max-width: 85%;
+  width: 135px;
+  height: 135px;
   object-fit: contain;
   cursor: pointer;
   transition: transform 0.2s ease;
 }
 
 .dec-hero-img:hover {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .dec-hero-placeholder {
