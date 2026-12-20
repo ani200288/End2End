@@ -224,7 +224,6 @@ function applyFilters() {
               <span class="metric-val text-dark">${esc(r.price)}</span>
             </div>
             <div class="metric-box">
-            <div class="metric-box">
               <span class="metric-label">Expected</span>
               <span class="metric-val text-dark">${r.expected ?? 0}</span>
             </div>
