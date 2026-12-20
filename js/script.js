@@ -11,6 +11,27 @@ const headers = {
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// Consistent modern color coordination per department
+const DEPT_PALETTES = [
+  { bg: '#eef2ff', text: '#3643ba' }, // Decathlon Indigo/Cobalt
+  { bg: '#ecfdf5', text: '#047857' }, // Emerald Green
+  { bg: '#f0f9ff', text: '#0369a1' }, // Sky Blue
+  { bg: '#fffbeb', text: '#b45309' }, // Warm Amber
+  { bg: '#fdf2f8', text: '#be185d' }, // Berry Rose
+  { bg: '#f5f3ff', text: '#6d28d9' }, // Electric Violet
+  { bg: '#f0fdfa', text: '#0f766e' }  // Deep Teal
+];
+
+function getDeptStyle(dept) {
+  const str = String(dept || 'Other');
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const palette = DEPT_PALETTES[Math.abs(hash) % DEPT_PALETTES.length];
+  return `background-color:${palette.bg}; color:${palette.text};`;
+}
+
 function openImgModal(src, code, product, crumbs) {
   if (!src) return;
   document.getElementById('modalImg').src = src;
@@ -160,7 +181,6 @@ function applyFilters() {
   const totalZeroInScope = deptScoped.filter(i => i.is_zero_stock).length;
   document.getElementById('btnZero').textContent = `0 Stock Only (${totalZeroInScope})`;
 
-  // Still filters by code, product, family, and sub_family even though family text is hidden on the card
   const filtered = deptScoped.filter(r => {
     const p = Number(r.price_num) || 0;
     const okTxt = !q || `${r.code} ${r.product} ${r.family} ${r.sub_family}`.toLowerCase().includes(q);
@@ -193,43 +213,39 @@ function applyFilters() {
   }
 
   tb.innerHTML = filtered.map(r => {
-    const cardClass = r.is_zero_stock ? 'prod-card card-zero' : 'prod-card';
+    const cardClass = r.is_zero_stock ? 'dec-card dec-card-zero' : 'dec-card';
+    const deptStyle = getDeptStyle(r.department);
     const crumbs = [r.universe, r.sport, r.family, r.sub_family].filter(Boolean).map(esc).join(' › ');
-    const imgHtml = r.img
-      ? `<img src="${esc(r.img)}" loading="lazy" class="prod-thumb-card" onclick="openImgModal('${esc(r.img)}', '${esc(r.code)}', '${esc(r.product)}', '${crumbs}')">`
-      : `<div class="prod-thumb-card d-flex align-items-center justify-content-center text-muted small">No Img</div>`;
 
-    const stockColor = r.is_zero_stock ? 'text-danger' : 'text-dark';
-    const zeroBadge = r.is_zero_stock ? '<span class="badge bg-danger ms-1" style="font-size:10px;">0</span>' : '';
+    const imgHtml = r.img
+      ? `<img src="${esc(r.img)}" loading="lazy" class="dec-hero-img" onclick="openImgModal('${esc(r.img)}', '${esc(r.code)}', '${esc(r.product)}', '${crumbs}')">`
+      : `<div class="dec-hero-placeholder">No Image</div>`;
+
+    const cubePillClass = r.is_zero_stock ? 'dec-pill dec-pill-zero' : 'dec-pill dec-pill-ok';
+    const cubeDot = r.is_zero_stock ? '<span class="dec-zero-dot"></span>' : '';
 
     return `
       <div class="col-12 col-md-6 col-lg-4">
         <div class="${cardClass}">
-          <div class="d-flex gap-3 align-items-start mb-2">
+          <div class="dec-hero-box">
+            <span class="dec-dept-badge" style="${deptStyle}">${esc(r.department)}</span>
+            <span class="dec-code-tag">#${esc(r.code)}</span>
             ${imgHtml}
-            <div class="flex-grow-1" style="min-width:0;">
-              <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
-                <span class="fw-bold text-primary" style="font-size:14px;">${esc(r.code)}</span>
-                <span class="badge rounded-pill dept-badge text-truncate" style="max-width:65%;">${esc(r.department)}</span>
-              </div>
-              <div class="fw-semibold text-dark" style="font-size:13.5px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
-                ${esc(r.product)}
-              </div>
-            </div>
           </div>
 
-          <div class="d-flex gap-2 mt-auto pt-2 border-top">
-            <div class="metric-box">
-              <span class="metric-label">Price</span>
-              <span class="metric-val text-dark">${esc(r.price)}</span>
-            </div>
-            <div class="metric-box">
-              <span class="metric-label">Expected</span>
-              <span class="metric-val text-dark">${r.expected ?? 0}</span>
-            </div>
-            <div class="metric-box">
-              <span class="metric-label">CubeInStore</span>
-              <span class="metric-val ${stockColor}">${esc(r.stock)}${zeroBadge}</span>
+          <div class="dec-body">
+            <div class="dec-title">${esc(r.product)}</div>
+
+            <div class="dec-footer">
+              <div class="dec-price">${esc(r.price)}</div>
+              <div class="dec-stock-stack">
+                <span class="dec-pill dec-pill-truck">
+                  🚚 In Truck: <strong>${r.expected ?? 0}</strong>
+                </span>
+                <span class="${cubePillClass}">
+                  ${cubeDot}CubeInStore: <strong>${esc(r.stock)}</strong>
+                </span>
+              </div>
             </div>
           </div>
         </div>
