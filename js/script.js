@@ -141,6 +141,24 @@ async function clearAllDatabase() {
   }
 }
 
+async function clearForecastData() {
+  if (!confirm('Clear all historical forecast data? (Your current active trucks in the Truck Finder tab will remain untouched.)')) return;
+  try {
+    // 1. Permanently delete old archived trucks
+    await sbFetch('truck_items?is_archived=eq.true', { method: 'DELETE' });
+    // 2. Exclude current active trucks from forecast calculations
+    await sbFetch('truck_items?is_archived=eq.false', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ exclude_from_forecast: true })
+    });
+    await loadSalesForecast();
+  } catch (err) {
+    alert('Failed to clear forecast data — check Supabase UPDATE/DELETE permissions.');
+    console.error(err);
+  }
+}
+
 async function loadTrucks() {
   const summaryEl = document.getElementById('summary');
   const truckSel = document.getElementById('truckSelect');
