@@ -328,8 +328,8 @@ async function loadSalesForecast() {
 
   try {
     const allRows = await sbFetchAll(
-      'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&order=created_at.asc'
-    );
+  'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&exclude_from_forecast=eq.false&order=created_at.asc'
+);
 
     const byCode = new Map();
     for (const r of allRows) {
