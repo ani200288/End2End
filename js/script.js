@@ -587,12 +587,57 @@ function populateAnalyticsDepts() {
   if (prev && depts.includes(prev)) sel.value = prev;
 }
 
+async function openProductDetail(item) {
+  if (!item) return;
+
+  const badge = document.getElementById('detailDeptBadge');
+  badge.textContent = item.department || 'Other';
+  badge.style.cssText = getDeptStyle(item.department);
+
+  const imgWrap = document.getElementById('detailImgWrap');
+  imgWrap.innerHTML = item.img
+    ? `<img src="${esc(item.img)}" alt="${esc(item.product)}" class="img-fluid rounded" style="max-height:160px; object-fit:contain; mix-blend-mode:multiply;" onerror="handleImgError(this)">`
+    : NO_IMG_PLACEHOLDER;
+
+  document.getElementById('detailTitle').textContent = item.product;
+  document.getElementById('detailCrumbs').textContent = item.crumbs || '';
+  document.getElementById('detailRev').textContent = `€${item.estRevenue.toFixed(2)} (${item.totalSold} sold)`;
+  document.getElementById('detailSpeed').textContent = `~${item.dailyRate.toFixed(1)} sold/day`;
+  document.getElementById('detailPool').textContent = `${item.availableNow} (Store: ${item.currentStock} + Truck: ${item.incomingTruck})`;
+
+  const daysEl = document.getElementById('detailDays');
+  daysEl.textContent = item.daysLeft === Infinity
+    ? '0 sold so far'
+    : item.daysLeft < 1
+      ? '⚠️ Out in < 24 hrs'
+      : `⏳ Out in ~${item.daysLeft.toFixed(1)} days`;
+  daysEl.className = item.daysLeft <= 5 ? 'fw-bold text-danger' : item.daysLeft <= 14 ? 'fw-bold text-warning' : 'fw-bold text-success';
+
+  document.getElementById('detailTrail').textContent = `📊 ${item.trail}`;
+
+  const copyBtn = document.getElementById('detailCopyBtn');
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(String(item.code));
+      copyBtn.innerHTML = `✅ Copied <strong>#${esc(item.code)}</strong>!`;
+      copyBtn.className = 'btn btn-success rounded-pill fw-bold px-4 py-2 mb-3';
+    } catch {
+      copyBtn.innerHTML = `📋 Copy Code: <strong>#${esc(item.code)}</strong>`;
+      copyBtn.className = 'btn btn-outline-primary rounded-pill fw-bold px-4 py-2 mb-3';
+    }
+  };
+
+  copyBtn.onclick = copyCode;
+  new bootstrap.Modal(document.getElementById('productDetailModal')).show();
+  await copyCode();
+}
+
 function renderAnalyticsTab() {
   if (typeof Chart === 'undefined') return;
   const dept = document.getElementById('analyticsDeptSelect')?.value || '';
   const items = dept ? allForecasts.filter(f => f.department === dept) : allForecasts;
 
-  // 1. Department Revenue (Horizontal Bar)
+  // 1. Department Revenue (Clickable Horizontal Bar)
   const deptMap = new Map();
   for (const f of allForecasts) {
     const d = f.department || 'Other';
@@ -616,9 +661,19 @@ function renderAnalyticsTab() {
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
+      onHover: (event, elements) => {
+        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+      },
+      onClick: (event, elements) => {
+        if (!elements.length) return;
+        const clickedDept = sortedDepts[elements[0].index][0];
+        const sel = document.getElementById('analyticsDeptSelect');
+        sel.value = sel.value === clickedDept ? '' : clickedDept;
+        renderAnalyticsTab();
+      },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: ctx => ` €${ctx.parsed.x.toFixed(2)}` } }
+        tooltip: { callbacks: { label: ctx => ` €${ctx.parsed.x.toFixed(2)} • Tap to filter` } }
       },
       scales: {
         x: { beginAtZero: true, ticks: { callback: val => `€${val}` }, grid: { color: '#f1f5f9' } },
@@ -654,7 +709,7 @@ function renderAnalyticsTab() {
     }
   });
 
-  // 3. Top 10 Products by Revenue (Horizontal Bar so full product names fit cleanly)
+  // 3. Top 10 Products by Revenue (Clickable Horizontal Bar -> Opens Detail & Copies Code)
   const topProducts = [...items]
     .filter(f => f.estRevenue > 0)
     .sort((a, b) => b.estRevenue - a.estRevenue)
@@ -664,7 +719,7 @@ function renderAnalyticsTab() {
   topProdChartInstance = new Chart(document.getElementById('topProductsChart'), {
     type: 'bar',
     data: {
-      labels: topProducts.map(p => `${p.product} (#${p.code})`),
+      labels: topProducts.map(p => p.product.length > 26 ? p.product.slice(0, 24) + '…' : p.product),
       datasets: [{
         label: 'Est. Revenue (€)',
         data: topProducts.map(p => Number(p.estRevenue.toFixed(2))),
@@ -678,13 +733,21 @@ function renderAnalyticsTab() {
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
+      onHover: (event, elements) => {
+        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+      },
+      onClick: (event, elements) => {
+        if (!elements.length) return;
+        const clickedItem = topProducts[elements[0].index];
+        openProductDetail(clickedItem);
+      },
       plugins: {
         legend: { display: false },
         tooltip: {
           callbacks: {
             label: ctx => {
               const item = topProducts[ctx.dataIndex];
-              return ` €${item.estRevenue.toFixed(2)} (${item.totalSold} sold • ~${item.dailyRate.toFixed(1)}/day)`;
+              return ` €${item.estRevenue.toFixed(2)} (${item.totalSold} sold) • Tap for details`;
             }
           }
         }
