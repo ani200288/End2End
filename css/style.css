@@ -292,3 +292,13 @@ body {
   background: #dc2626;
   display: inline-block;
 }
+/* Layout & Modal Utilities */
+.app-container {
+  max-width: 1380px;
+}
+
+.modal-preview-img {
+  max-height: 280px;
+  object-fit: contain;
+}
+
