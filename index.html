@@ -41,7 +41,7 @@
       </li>
     </ul>
 
-    <!-- KPI Summary Cards -->
+    <!-- KPI Summary Cards (Truck Stock Finder) -->
     <section aria-label="Stock Overview" class="row g-2 g-md-3 mb-3">
       <div class="col-4">
         <div class="card kpi-card p-2 p-md-3 border-start border-decathlon border-4">
@@ -63,7 +63,7 @@
       </div>
     </section>
 
-    <!-- Search, Filter & Sort Controls -->
+    <!-- Search, Filter & Sort Controls (Truck Stock Finder) -->
     <section aria-label="Filters and Sorting" class="card filter-card p-3 mb-4">
       <div class="row g-2 align-items-center">
         <div class="col-12 col-md-3">
@@ -115,6 +115,27 @@
     <!-- Sales Velocity & Stockout Forecast Tab -->
     <section id="salesSection" class="d-none mb-5" aria-label="Sales Velocity and Forecast">
       <div id="salesSummary" class="row g-2 g-md-3 mb-3"></div>
+
+      <!-- Sales Filter & Sort Bar -->
+      <div class="card filter-card p-3 mb-4">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-md-3">
+            <select id="salesDeptSelect" class="form-select fw-semibold" aria-label="Filter Forecast by Department" onchange="applySalesFilters()">
+              <option value="">All Departments</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-3">
+            <input id="salesSearch" type="search" class="form-control" aria-label="Search forecast items" placeholder="Search code, product, family..." oninput="applySalesFilters()">
+          </div>
+          <div class="col-12 col-md-6 d-flex flex-wrap gap-2 justify-content-md-end mt-2 mt-md-0">
+            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleUrgent()">⚠️ Risk ≤ 5d (0)</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill active-sort" onclick="sortSalesBy('daysLeft', true, this)">Stockout: Soonest</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High → Low</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High → Low</button>
+          </div>
+        </div>
+      </div>
+
       <div id="salesGrid" class="row g-4"></div>
     </section>
 
