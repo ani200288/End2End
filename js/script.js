@@ -430,7 +430,7 @@ function applySalesFilters() {
 
   const deptScoped = dept ? allForecasts.filter(f => f.department === dept) : allForecasts;
   const urgentInScope = deptScoped.filter(f => f.daysLeft <= 5).length;
-  document.getElementById('btnUrgent').textContent = ` Risk ≤ 5d (${urgentInScope})`;
+  document.getElementById('btnUrgent').textContent = `⚠️ Risk ≤ 5d (${urgentInScope})`;
 
   const filtered = deptScoped.filter(f => {
     const okTxt = !q || `${f.code} ${f.product} ${f.family} ${f.sub_family}`.toLowerCase().includes(q);
@@ -463,8 +463,8 @@ function applySalesFilters() {
     </div>
     <div class="col-4">
       <div class="card kpi-card p-2 p-md-3 border-start border-success border-4">
-        <div class="text-success small fw-semibold">Est. Sold (Tracked)</div>
-        <div class="fs-4 fw-bold text-success">${totalEstUnits} <small class="fs-6 text-muted">(~€${Math.round(totalEstRev)})</small></div>
+        <div class="text-success small fw-semibold">Est. Revenue (${totalEstUnits} sold)</div>
+        <div class="fs-4 fw-bold text-success">€${totalEstRev.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
       </div>
     </div>
   `;
@@ -486,9 +486,10 @@ function applySalesFilters() {
     const daysLabel = f.daysLeft === Infinity
       ? '0 sold so far'
       : f.daysLeft < 1
-        ? ' Out in < 24 hrs'
-        : ` Out in ~${f.daysLeft.toFixed(1)} days`;
+        ? '⚠️ Out in < 24 hrs'
+        : `⏳ Out in ~${f.daysLeft.toFixed(1)} days`;
 
+    const dailyRev = f.dailyRate * f.priceNum;
     const imgUrl = f.img ? String(f.img).trim() : '';
     const imgHtml = imgUrl
       ? `<img src="${esc(imgUrl)}" alt="${esc(f.product)}" loading="lazy" class="dec-hero-img" onload="checkBlankImg(this)" onerror="handleImgError(this)" onclick="openImgModal('${esc(imgUrl)}', '${esc(f.code)}', '${esc(f.product)}', '${f.crumbs}')">`
@@ -508,17 +509,20 @@ function applySalesFilters() {
 
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="badge rounded-pill ${badgeClass} px-3 py-2">${daysLabel}</span>
-              <span class="small fw-bold text-decathlon">~${f.dailyRate.toFixed(1)} sold / day</span>
+              <span class="small fw-bold text-decathlon">~${f.dailyRate.toFixed(1)}/day (~€${dailyRev.toFixed(0)}/day)</span>
             </div>
 
             <div class="small text-muted bg-light rounded px-2 py-1 mb-3" style="font-size: 11px;">
-               ${esc(f.trail)}
+              📊 ${esc(f.trail)}
             </div>
 
             <div class="dec-footer pt-2 border-top">
               <div>
-                <div class="text-muted" style="font-size:11px;">Est. Sold (${f.snapshots} trucks)</div>
-                <div class="fw-bold fs-5 text-dark">${f.totalSold} units <small class="text-muted fw-normal">(${esc(f.price)})</small></div>
+                <div class="text-muted" style="font-size:11px;">Est. Sales (${f.snapshots} trucks • ${esc(f.price)})</div>
+                <div class="fw-bold fs-5 text-dark">
+                  ${f.totalSold} ${f.totalSold === 1 ? 'unit' : 'units'}
+                  <span class="text-success fw-bold ms-1" style="font-size:15px;">• €${f.estRevenue.toFixed(2)}</span>
+                </div>
               </div>
               <div class="dec-stock-stack">
                 <span class="dec-pill dec-pill-truck">📦 Pool: <strong>${f.availableNow}</strong></span>
@@ -533,3 +537,4 @@ function applySalesFilters() {
 }
 
 loadTrucks();
+
