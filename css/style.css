@@ -328,3 +328,12 @@ body {
   color: #ffffff;
   box-shadow: 0 2px 6px rgba(54, 67, 186, 0.25);
 }
+.dec-hero-img {
+  width: 135px;
+  height: 135px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
