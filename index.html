@@ -128,8 +128,9 @@
             <input id="salesSearch" type="search" class="form-control" aria-label="Search forecast items" placeholder="Search code, product, family..." oninput="applySalesFilters()">
           </div>
           <div class="col-12 col-md-6 d-flex flex-wrap gap-2 justify-content-md-end mt-2 mt-md-0">
-            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleUrgent()">Risk ≤ 5d (0)</button>
+            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleUrgent()"> Risk ≤ 5d (0)</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill active-sort" onclick="sortSalesBy('daysLeft', true, this)">Stockout: Soonest</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High → Low</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High → Low</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High → Low</button>
           </div>
