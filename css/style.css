@@ -1,12 +1,140 @@
+:root {
+  --decathlon-blue: #3643BA;
+  --decathlon-dark: #26308E;
+  --decathlon-tint: #EEF0FC;
+}
+
+body {
+  background-color: #F4F5FA;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #111827;
+}
+
+/* Navbar */
+.navbar-sport {
+  background: linear-gradient(135deg, var(--decathlon-blue), var(--decathlon-dark));
+}
+
+.btn-nav-refresh {
+  background-color: #fff;
+  color: var(--decathlon-blue);
+  border: none;
+  border-radius: 999px;
+  padding: 0.38rem 0.95rem;
+}
+
+.btn-nav-refresh:hover {
+  background-color: var(--decathlon-tint);
+  color: var(--decathlon-dark);
+}
+
+.btn-nav-outline {
+  border-radius: 999px;
+  padding: 0.38rem 0.95rem;
+}
+
+/* KPI Cards & Brand Utilities */
+.kpi-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(54, 67, 186, 0.06);
+  background: #fff;
+}
+
+.text-decathlon {
+  color: var(--decathlon-blue) !important;
+}
+
+.border-decathlon {
+  border-color: var(--decathlon-blue) !important;
+}
+
+/* Filter Controls */
+.filter-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(54, 67, 186, 0.06);
+  background: #fff;
+}
+
+.filter-card .form-select,
+.filter-card .form-control,
+.filter-card .input-group-text {
+  border-radius: 10px;
+  border-color: #D1D5DB;
+  font-size: 0.88rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.filter-card .form-select {
+  background-color: #F9FAFB;
+  cursor: pointer;
+}
+
+.filter-card .form-select:hover,
+.filter-card .form-control:hover {
+  border-color: var(--decathlon-blue);
+}
+
+.filter-card .form-select:focus,
+.filter-card .form-control:focus {
+  border-color: var(--decathlon-blue);
+  box-shadow: 0 0 0 3px rgba(54, 67, 186, 0.16);
+  background-color: #fff;
+}
+
+.input-group > .input-group-text {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  background-color: var(--decathlon-tint);
+  color: var(--decathlon-blue);
+  font-weight: 700;
+}
+
+.input-group > .form-control {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Sort & Filter Pill Buttons */
+.btn-pill {
+  border-radius: 999px;
+  padding: 0.42rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.btn-sort {
+  border: 1px solid #D1D5DB;
+  background-color: #F9FAFB;
+  color: #374151;
+}
+
+.btn-sort:hover {
+  border-color: var(--decathlon-blue);
+  background-color: var(--decathlon-tint);
+  color: var(--decathlon-blue);
+}
+
+.btn-sort.active-sort {
+  background-color: var(--decathlon-blue);
+  border-color: var(--decathlon-blue);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(54, 67, 186, 0.25);
+}
+
 /* Remove any outer table/card box around #tb so each product card stands alone */
-.grid-wrapper, .table-card {
+.grid-wrapper,
+.table-card {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   padding: 0 !important;
 }
 
-/* Option 2: Modern Decathlon Hero Card */
+/* Modern Decathlon Hero Product Card */
 .dec-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -44,7 +172,7 @@
   overflow: hidden;
 }
 
-/* Updated: Forces small thumbnails to scale up cleanly inside the hero box */
+/* Forces small thumbnails to scale up cleanly inside the hero box */
 .dec-hero-img {
   width: 135px;
   height: 135px;
@@ -120,7 +248,7 @@
 .dec-price {
   font-size: 22px;
   font-weight: 800;
-  color: #3643ba;
+  color: var(--decathlon-blue);
   line-height: 1;
 }
 
