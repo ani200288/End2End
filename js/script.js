@@ -23,6 +23,7 @@ const esc = s => String(s ?? '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
+
 const NO_IMG_PLACEHOLDER = `
   <div class="dec-hero-placeholder">
     <svg xmlns="http://w3.org" width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
