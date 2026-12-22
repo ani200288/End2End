@@ -430,7 +430,7 @@ function applySalesFilters() {
 
   const deptScoped = dept ? allForecasts.filter(f => f.department === dept) : allForecasts;
   const urgentInScope = deptScoped.filter(f => f.daysLeft <= 5).length;
-  document.getElementById('btnUrgent').textContent = `⚠️ Risk ≤ 5d (${urgentInScope})`;
+  document.getElementById('btnUrgent').textContent = ` Risk ≤ 5d (${urgentInScope})`;
 
   const filtered = deptScoped.filter(f => {
     const okTxt = !q || `${f.code} ${f.product} ${f.family} ${f.sub_family}`.toLowerCase().includes(q);
@@ -486,8 +486,8 @@ function applySalesFilters() {
     const daysLabel = f.daysLeft === Infinity
       ? '0 sold so far'
       : f.daysLeft < 1
-        ? '⚠️ Out in < 24 hrs'
-        : `⏳ Out in ~${f.daysLeft.toFixed(1)} days`;
+        ? ' Out in < 24 hrs'
+        : ` Out in ~${f.daysLeft.toFixed(1)} days`;
 
     const imgUrl = f.img ? String(f.img).trim() : '';
     const imgHtml = imgUrl
@@ -512,7 +512,7 @@ function applySalesFilters() {
             </div>
 
             <div class="small text-muted bg-light rounded px-2 py-1 mb-3" style="font-size: 11px;">
-              📊 ${esc(f.trail)}
+               ${esc(f.trail)}
             </div>
 
             <div class="dec-footer pt-2 border-top">
