@@ -156,7 +156,7 @@
             </select>
           </div>
           <div class="col-12 col-md-8 text-md-end small text-muted">
-            Based on multi-truck sales velocity &amp; CubeInStore stock trends
+            Tap any bar to view full product details &amp; copy item code
           </div>
         </div>
       </div>
@@ -214,6 +214,50 @@
         <div class="modal-body text-center">
           <img id="modalImg" src="" alt="Product" class="img-fluid rounded mb-3 modal-preview-img">
           <div id="modalCrumbs" class="small text-muted"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Analytics Detail Modal -->
+  <div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-0">
+          <span id="detailDeptBadge" class="badge rounded-pill px-3 py-2 fw-bold">Department</span>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center pt-2">
+          <div id="detailImgWrap" class="mb-3 d-flex justify-content-center align-items-center" style="min-height: 150px;"></div>
+          <h5 id="detailTitle" class="fw-bold mb-1">Product Name</h5>
+          <div id="detailCrumbs" class="small text-muted mb-3"></div>
+
+          <!-- Tap-to-Copy Item Code Button -->
+          <button id="detailCopyBtn" type="button" class="btn btn-outline-primary rounded-pill fw-bold px-4 py-2 mb-3">
+            📋 Copy Code: #0000000
+          </button>
+
+          <!-- Key Stats Grid -->
+          <div class="row g-2 text-start bg-light rounded-3 p-3 mb-2">
+            <div class="col-6">
+              <div class="text-muted" style="font-size:11px;">Est. Revenue</div>
+              <div id="detailRev" class="fw-bold fs-5 text-success">€0.00</div>
+            </div>
+            <div class="col-6">
+              <div class="text-muted" style="font-size:11px;">Sales Speed</div>
+              <div id="detailSpeed" class="fw-bold fs-5 text-decathlon">0 sold/day</div>
+            </div>
+            <div class="col-6 mt-2">
+              <div class="text-muted" style="font-size:11px;">Store + Truck Pool</div>
+              <div id="detailPool" class="fw-bold text-dark">0 (Store: 0 + Truck: 0)</div>
+            </div>
+            <div class="col-6 mt-2">
+              <div class="text-muted" style="font-size:11px;">Stockout Forecast</div>
+              <div id="detailDays" class="fw-bold text-danger">Out in ~0 days</div>
+            </div>
+          </div>
+
+          <div id="detailTrail" class="small text-muted mt-2"></div>
         </div>
       </div>
     </div>
