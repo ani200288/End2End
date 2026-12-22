@@ -145,22 +145,34 @@ async function loadTrucks() {
   const summaryEl = document.getElementById('summary');
   const truckSel = document.getElementById('truckSelect');
   try {
-    const rows = await sbFetchAll('truck_items?select=truck_number,created_at&order=created_at.desc');
+    const rows = await sbFetchAll('truck_items?select=truck_number,created_at&is_archived=eq.false&order=created_at.desc');
     const seen = new Map();
     for (const r of rows) {
       if (!seen.has(r.truck_number)) seen.set(r.truck_number, r.created_at);
     }
 
+    // Auto-archive anything older than the 10 most recent trucks
+    const allTruckNums = Array.from(seen.keys());
+    if (allTruckNums.length > 10) {
+      const toArchive = allTruckNums.slice(10);
+      await sbFetch(`truck_items?truck_number=in.(${toArchive.map(encodeURIComponent).join(',')})`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ is_archived: true })
+      });
+      toArchive.forEach(num => seen.delete(num));
+    }
+
     if (seen.size === 0) {
-      truckSel.innerHTML = '<option value="">No trucks uploaded yet</option>';
+      truckSel.innerHTML = '<option value="">No active trucks (max 10)</option>';
       document.getElementById('deptSelect').innerHTML = '<option value="">All Departments</option>';
       document.getElementById('famFilter').innerHTML = '<option value="">All Families</option>';
       document.getElementById('btnZero').textContent = '0 Stock Only (0)';
       document.getElementById('kpiTotal').textContent = '0';
       document.getElementById('kpiZero').textContent = '0';
       document.getElementById('kpiExpected').textContent = '0';
-      summaryEl.textContent = 'Database is empty. Run your Tampermonkey scraper to add trucks.';
-      document.getElementById('tb').innerHTML = '<div class="col-12 text-center py-5 text-muted">No trucks found.</div>';
+      summaryEl.textContent = 'No active trucks. Run your scraper to add trucks.';
+      document.getElementById('tb').innerHTML = '<div class="col-12 text-center py-5 text-muted">No active trucks found.</div>';
       return;
     }
 
@@ -175,7 +187,7 @@ async function loadTrucks() {
     if (activeView === 'sales') await loadSalesForecast();
   } catch (err) {
     console.error(err);
-    summaryEl.textContent = 'Connection error — check your SUPABASE_ANON_KEY.';
+    summaryEl.textContent = 'Connection error — check Supabase permissions.';
   }
 }
 
