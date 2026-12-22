@@ -96,7 +96,7 @@ async function sbFetch(path, options = {}) {
     headers: { ...headers, ...(options.headers || {}) }
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  if (res.status === 204 || options.method === 'DELETE') return null;
+  if (res.status === 204 || options.method === 'DELETE' || options.method === 'PATCH') return null;
   return res.json();
 }
 
@@ -144,9 +144,7 @@ async function clearAllDatabase() {
 async function clearForecastData() {
   if (!confirm('Clear all historical forecast data? (Your current active trucks in the Truck Finder tab will remain untouched.)')) return;
   try {
-    // 1. Permanently delete old archived trucks
     await sbFetch('truck_items?is_archived=eq.true', { method: 'DELETE' });
-    // 2. Exclude current active trucks from forecast calculations
     await sbFetch('truck_items?is_archived=eq.false', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
@@ -346,8 +344,8 @@ async function loadSalesForecast() {
 
   try {
     const allRows = await sbFetchAll(
-  'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&exclude_from_forecast=eq.false&order=created_at.asc'
-);
+      'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&exclude_from_forecast=eq.false&order=created_at.asc'
+    );
 
     const byCode = new Map();
     for (const r of allRows) {
@@ -382,7 +380,7 @@ async function loadSalesForecast() {
       for (let i = 1; i < uniqueTrucks.length; i++) {
         const prev = uniqueTrucks[i - 1];
         const curr = uniqueTrucks[i];
-        const daysDiff = Math.max((curr.ts - prev.ts) / (1000 * 60 * 60 * 24), 0.25);
+        const daysDiff = Math.max((curr.ts - prev.ts) / (1000 * 60 * 60 * 24), 1);
 
         let sold = (prev.stockNum + prev.expectedNum) - curr.stockNum;
         if (sold < 0) sold = Math.max(prev.stockNum - curr.stockNum, 0);
@@ -516,10 +514,9 @@ function applySalesFilters() {
     const daysLabel = f.daysLeft === Infinity
       ? '0 sold so far'
       : f.daysLeft < 1
-        ? ' Out in < 24 hrs'
-        : ` Out in ~${f.daysLeft.toFixed(1)} days`;
+        ? '⚠️ Out in < 24 hrs'
+        : `⏳ Out in ~${f.daysLeft.toFixed(1)} days`;
 
-    const dailyRev = f.dailyRate * f.priceNum;
     const imgUrl = f.img ? String(f.img).trim() : '';
     const imgHtml = imgUrl
       ? `<img src="${esc(imgUrl)}" alt="${esc(f.product)}" loading="lazy" class="dec-hero-img" onload="checkBlankImg(this)" onerror="handleImgError(this)" onclick="openImgModal('${esc(imgUrl)}', '${esc(f.code)}', '${esc(f.product)}', '${f.crumbs}')">`
@@ -539,11 +536,11 @@ function applySalesFilters() {
 
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="badge rounded-pill ${badgeClass} px-3 py-2">${daysLabel}</span>
-              <span class="small fw-bold text-decathlon">~${f.dailyRate.toFixed(1)}/day (~€${dailyRev.toFixed(0)}/day)</span>
+              <span class="small fw-bold text-decathlon">~${f.dailyRate.toFixed(1)} sold/day</span>
             </div>
 
             <div class="small text-muted bg-light rounded px-2 py-1 mb-3" style="font-size: 11px;">
-               ${esc(f.trail)}
+              📊 ${esc(f.trail)}
             </div>
 
             <div class="dec-footer pt-2 border-top">
@@ -567,4 +564,3 @@ function applySalesFilters() {
 }
 
 loadTrucks();
-
