@@ -10,6 +10,7 @@ let allForecasts = [];
 let onlyUrgent = false;
 let salesSort = { key: 'daysLeft', asc: true };
 let deptChartInstance = null;
+let healthChartInstance = null;
 let topProdChartInstance = null;
 
 const headers = {
@@ -22,7 +23,6 @@ const esc = s => String(s ?? '')
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
-
 
 const NO_IMG_PLACEHOLDER = `
   <div class="dec-hero-placeholder">
@@ -73,7 +73,7 @@ function openImgModal(src, code, product, crumbs) {
   new bootstrap.Modal(document.getElementById('imgModal')).show();
 }
 
-function switchView(view, btnEl) {
+async function switchView(view, btnEl) {
   activeView = view;
   document.querySelectorAll('#viewTabs .nav-link').forEach(b => b.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
@@ -82,14 +82,18 @@ function switchView(view, btnEl) {
     'section[aria-label="Stock Overview"], section[aria-label="Filters and Sorting"], section[aria-label="Product Results"]'
   );
   const salesSec = document.getElementById('salesSection');
+  const analyticsSec = document.getElementById('analyticsSection');
+
+  truckSections.forEach(s => s.classList.toggle('d-none', view !== 'truck'));
+  salesSec.classList.toggle('d-none', view !== 'sales');
+  analyticsSec.classList.toggle('d-none', view !== 'analytics');
 
   if (view === 'sales') {
-    truckSections.forEach(s => s.classList.add('d-none'));
-    salesSec.classList.remove('d-none');
-    loadSalesForecast();
-  } else {
-    truckSections.forEach(s => s.classList.remove('d-none'));
-    salesSec.classList.add('d-none');
+    await loadSalesForecast();
+  } else if (view === 'analytics') {
+    if (allForecasts.length === 0) await loadSalesForecast();
+    populateAnalyticsDepts();
+    renderAnalyticsTab();
   }
 }
 
@@ -125,7 +129,7 @@ async function deleteSelectedTruck() {
   try {
     await sbFetch(`truck_items?truck_number=eq.${encodeURIComponent(truck)}`, { method: 'DELETE' });
     await loadTrucks();
-    if (activeView === 'sales') await loadSalesForecast();
+    if (activeView === 'sales' || activeView === 'analytics') await loadSalesForecast();
   } catch (err) {
     alert('Failed to delete truck — check Supabase DELETE permissions.');
     console.error(err);
@@ -137,7 +141,7 @@ async function clearAllDatabase() {
   try {
     await sbFetch('truck_items?id=gt.0', { method: 'DELETE' });
     await loadTrucks();
-    if (activeView === 'sales') await loadSalesForecast();
+    if (activeView === 'sales' || activeView === 'analytics') await loadSalesForecast();
   } catch (err) {
     alert('Failed to clear database — check Supabase DELETE permissions.');
     console.error(err);
@@ -203,7 +207,7 @@ async function loadTrucks() {
 
     if (prevTruck && seen.has(prevTruck)) truckSel.value = prevTruck;
     await onTruckChange();
-    if (activeView === 'sales') await loadSalesForecast();
+    if (activeView === 'sales' || activeView === 'analytics') await loadSalesForecast();
   } catch (err) {
     console.error(err);
     summaryEl.textContent = 'Connection error — check Supabase permissions.';
@@ -343,7 +347,7 @@ function applyFilters() {
 // ==========================================
 async function loadSalesForecast() {
   const grid = document.getElementById('salesGrid');
-  grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Analyzing historical truck trends...</div>';
+  if (grid) grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Analyzing historical truck trends...</div>';
 
   try {
     const allRows = await sbFetchAll(
@@ -434,9 +438,13 @@ async function loadSalesForecast() {
     if (prevDept && depts.includes(prevDept)) deptSel.value = prevDept;
 
     applySalesFilters();
+    if (activeView === 'analytics') {
+      populateAnalyticsDepts();
+      renderAnalyticsTab();
+    }
   } catch (err) {
     console.error(err);
-    grid.innerHTML = '<div class="col-12 text-center py-5 text-danger">Failed to load sales forecast data.</div>';
+    if (grid) grid.innerHTML = '<div class="col-12 text-center py-5 text-danger">Failed to load sales forecast data.</div>';
   }
 }
 
@@ -453,105 +461,6 @@ function sortSalesBy(key, asc, btnEl) {
   document.querySelectorAll('.btn-sales-sort').forEach(b => b.classList.remove('active-sort'));
   if (btnEl) btnEl.classList.add('active-sort');
   applySalesFilters();
-}
-
-function renderSalesCharts(items) {
-  const chartsRow = document.getElementById('salesChartsRow');
-  if (!chartsRow) return;
-
-  if (!items || items.length === 0 || typeof Chart === 'undefined') {
-    chartsRow.classList.add('d-none');
-    return;
-  }
-  chartsRow.classList.remove('d-none');
-
-  // 1. Aggregate Revenue by Department
-  const deptMap = new Map();
-  for (const f of items) {
-    const d = f.department || 'Other';
-    deptMap.set(d, (deptMap.get(d) || 0) + f.estRevenue);
-  }
-  const sortedDepts = Array.from(deptMap.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 7);
-
-  if (deptChartInstance) deptChartInstance.destroy();
-  deptChartInstance = new Chart(document.getElementById('deptRevenueChart'), {
-    type: 'bar',
-    data: {
-      labels: sortedDepts.map(([name]) => name.length > 22 ? name.slice(0, 20) + '…' : name),
-      datasets: [{
-        label: 'Est. Revenue (€)',
-        data: sortedDepts.map(([, rev]) => Number(rev.toFixed(2))),
-        backgroundColor: '#3643BA',
-        borderRadius: 6
-      }]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: { label: ctx => ` €${ctx.parsed.x.toFixed(2)}` }
-        }
-      },
-      scales: {
-        x: {
-          beginAtZero: true,
-          ticks: { callback: val => `€${val}` },
-          grid: { color: '#f1f5f9' }
-        },
-        y: { grid: { display: false } }
-      }
-    }
-  });
-
-  // 2. Top 8 Products by Revenue (Color-coded by Stockout Urgency)
-  const topProducts = [...items]
-    .filter(f => f.estRevenue > 0)
-    .sort((a, b) => b.estRevenue - a.estRevenue)
-    .slice(0, 8);
-
-  if (topProdChartInstance) topProdChartInstance.destroy();
-  topProdChartInstance = new Chart(document.getElementById('topProductsChart'), {
-    type: 'bar',
-    data: {
-      labels: topProducts.map(p => p.product.length > 18 ? p.product.slice(0, 16) + '…' : p.product),
-      datasets: [{
-        label: 'Est. Revenue (€)',
-        data: topProducts.map(p => Number(p.estRevenue.toFixed(2))),
-        backgroundColor: topProducts.map(p =>
-          p.daysLeft <= 5 ? '#dc2626' : p.daysLeft <= 14 ? '#f59e0b' : '#10b981'
-        ),
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: ctx => {
-              const item = topProducts[ctx.dataIndex];
-              return ` €${item.estRevenue.toFixed(2)} (${item.totalSold} sold)`;
-            }
-          }
-        }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          ticks: { callback: val => `€${val}` },
-          grid: { color: '#f1f5f9' }
-        },
-        x: { grid: { display: false } }
-      }
-    }
-  });
 }
 
 function applySalesFilters() {
@@ -598,8 +507,6 @@ function applySalesFilters() {
       </div>
     </div>
   `;
-
-  renderSalesCharts(filtered);
 
   const grid = document.getElementById('salesGrid');
   if (allForecasts.length === 0) {
@@ -665,6 +572,129 @@ function applySalesFilters() {
       </div>
     `;
   }).join('');
+}
+
+// ==========================================
+// DEDICATED ANALYTICS TAB CHARTS
+// ==========================================
+function populateAnalyticsDepts() {
+  const depts = [...new Set(allForecasts.map(f => f.department).filter(Boolean))].sort();
+  const sel = document.getElementById('analyticsDeptSelect');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">All Departments (${depts.length})</option>` +
+    depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  if (prev && depts.includes(prev)) sel.value = prev;
+}
+
+function renderAnalyticsTab() {
+  if (typeof Chart === 'undefined') return;
+  const dept = document.getElementById('analyticsDeptSelect')?.value || '';
+  const items = dept ? allForecasts.filter(f => f.department === dept) : allForecasts;
+
+  // 1. Department Revenue (Horizontal Bar)
+  const deptMap = new Map();
+  for (const f of allForecasts) {
+    const d = f.department || 'Other';
+    deptMap.set(d, (deptMap.get(d) || 0) + f.estRevenue);
+  }
+  const sortedDepts = Array.from(deptMap.entries()).sort((a, b) => b[1] - a[1]);
+
+  if (deptChartInstance) deptChartInstance.destroy();
+  deptChartInstance = new Chart(document.getElementById('deptRevenueChart'), {
+    type: 'bar',
+    data: {
+      labels: sortedDepts.map(([name]) => name),
+      datasets: [{
+        label: 'Est. Revenue (€)',
+        data: sortedDepts.map(([, rev]) => Number(rev.toFixed(2))),
+        backgroundColor: sortedDepts.map(([name]) => (dept && name === dept) ? '#10b981' : '#3643BA'),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` €${ctx.parsed.x.toFixed(2)}` } }
+      },
+      scales: {
+        x: { beginAtZero: true, ticks: { callback: val => `€${val}` }, grid: { color: '#f1f5f9' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 2. Stockout Risk Breakdown (Donut)
+  const critical = items.filter(f => f.daysLeft <= 5).length;
+  const warning = items.filter(f => f.daysLeft > 5 && f.daysLeft <= 14).length;
+  const healthy = items.filter(f => f.daysLeft > 14).length;
+
+  if (healthChartInstance) healthChartInstance.destroy();
+  healthChartInstance = new Chart(document.getElementById('stockHealthChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Critical (≤ 5d)', 'Warning (6–14d)', 'Healthy (15d+)'],
+      datasets: [{
+        data: [critical, warning, healthy],
+        backgroundColor: ['#dc2626', '#f59e0b', '#10b981'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+
+  // 3. Top 10 Products by Revenue (Horizontal Bar so full product names fit cleanly)
+  const topProducts = [...items]
+    .filter(f => f.estRevenue > 0)
+    .sort((a, b) => b.estRevenue - a.estRevenue)
+    .slice(0, 10);
+
+  if (topProdChartInstance) topProdChartInstance.destroy();
+  topProdChartInstance = new Chart(document.getElementById('topProductsChart'), {
+    type: 'bar',
+    data: {
+      labels: topProducts.map(p => `${p.product} (#${p.code})`),
+      datasets: [{
+        label: 'Est. Revenue (€)',
+        data: topProducts.map(p => Number(p.estRevenue.toFixed(2))),
+        backgroundColor: topProducts.map(p =>
+          p.daysLeft <= 5 ? '#dc2626' : p.daysLeft <= 14 ? '#f59e0b' : '#10b981'
+        ),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const item = topProducts[ctx.dataIndex];
+              return ` €${item.estRevenue.toFixed(2)} (${item.totalSold} sold • ~${item.dailyRate.toFixed(1)}/day)`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { beginAtZero: true, ticks: { callback: val => `€${val}` }, grid: { color: '#f1f5f9' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
 }
 
 loadTrucks();
