@@ -315,3 +315,16 @@ body {
   border: 1.5px solid #f87171;
   background: #ffffff;
 }
+#viewTabs .nav-link {
+  color: #374151;
+  background-color: #ffffff;
+  border: 1px solid #E5E7EB;
+  font-size: 0.88rem;
+}
+
+#viewTabs .nav-link.active {
+  background-color: var(--decathlon-blue);
+  border-color: var(--decathlon-blue);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(54, 67, 186, 0.25);
+}
