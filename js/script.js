@@ -4,6 +4,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 let currentItems = [];
 let onlyZero = false;
 let currentSort = { key: 'sort_stock', asc: true };
+let activeView = 'truck';
 
 const headers = {
   'apikey': SUPABASE_ANON_KEY
@@ -32,21 +33,19 @@ function handleImgError(imgEl) {
 }
 
 function checkBlankImg(imgEl) {
-  // Catches 1x1 or tiny blank white placeholder images returned by Decathlon's CDN
   if (imgEl.naturalWidth <= 10 || imgEl.naturalHeight <= 10) {
     handleImgError(imgEl);
   }
 }
 
-// Consistent modern color coordination per department
 const DEPT_PALETTES = [
-  { bg: '#eef2ff', text: '#3643ba' }, // Decathlon Indigo/Cobalt
-  { bg: '#ecfdf5', text: '#047857' }, // Emerald Green
-  { bg: '#f0f9ff', text: '#0369a1' }, // Sky Blue
-  { bg: '#fffbeb', text: '#b45309' }, // Warm Amber
-  { bg: '#fdf2f8', text: '#be185d' }, // Berry Rose
-  { bg: '#f5f3ff', text: '#6d28d9' }, // Electric Violet
-  { bg: '#f0fdfa', text: '#0f766e' }  // Deep Teal
+  { bg: '#eef2ff', text: '#3643ba' },
+  { bg: '#ecfdf5', text: '#047857' },
+  { bg: '#f0f9ff', text: '#0369a1' },
+  { bg: '#fffbeb', text: '#b45309' },
+  { bg: '#fdf2f8', text: '#be185d' },
+  { bg: '#f5f3ff', text: '#6d28d9' },
+  { bg: '#f0fdfa', text: '#0f766e' }
 ];
 
 function getDeptStyle(dept) {
@@ -67,6 +66,26 @@ function openImgModal(src, code, product, crumbs) {
   new bootstrap.Modal(document.getElementById('imgModal')).show();
 }
 
+function switchView(view, btnEl) {
+  activeView = view;
+  document.querySelectorAll('#viewTabs .nav-link').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  const truckSections = document.querySelectorAll(
+    'section[aria-label="Stock Overview"], section[aria-label="Filters and Sorting"], section[aria-label="Product Results"]'
+  );
+  const salesSec = document.getElementById('salesSection');
+
+  if (view === 'sales') {
+    truckSections.forEach(s => s.classList.add('d-none'));
+    salesSec.classList.remove('d-none');
+    loadSalesForecast();
+  } else {
+    truckSections.forEach(s => s.classList.remove('d-none'));
+    salesSec.classList.add('d-none');
+  }
+}
+
 async function sbFetch(path, options = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
@@ -77,7 +96,6 @@ async function sbFetch(path, options = {}) {
   return res.json();
 }
 
-// Automatically fetches all pages in batches of 1,000 so large trucks never get cut off
 async function sbFetchAll(basePath) {
   const pageSize = 1000;
   let allRows = [];
@@ -100,6 +118,7 @@ async function deleteSelectedTruck() {
   try {
     await sbFetch(`truck_items?truck_number=eq.${encodeURIComponent(truck)}`, { method: 'DELETE' });
     await loadTrucks();
+    if (activeView === 'sales') await loadSalesForecast();
   } catch (err) {
     alert('Failed to delete truck — check Supabase DELETE permissions.');
     console.error(err);
@@ -111,6 +130,7 @@ async function clearAllDatabase() {
   try {
     await sbFetch('truck_items?id=gt.0', { method: 'DELETE' });
     await loadTrucks();
+    if (activeView === 'sales') await loadSalesForecast();
   } catch (err) {
     alert('Failed to clear database — check Supabase DELETE permissions.');
     console.error(err);
@@ -148,6 +168,7 @@ async function loadTrucks() {
 
     if (prevTruck && seen.has(prevTruck)) truckSel.value = prevTruck;
     await onTruckChange();
+    if (activeView === 'sales') await loadSalesForecast();
   } catch (err) {
     console.error(err);
     summaryEl.textContent = 'Connection error — check your SUPABASE_ANON_KEY.';
@@ -280,6 +301,180 @@ function applyFilters() {
       </div>
     `;
   }).join('');
+}
+
+// ==========================================
+// SALES VELOCITY & STOCKOUT FORECAST ENGINE
+// ==========================================
+async function loadSalesForecast() {
+  const grid = document.getElementById('salesGrid');
+  const summary = document.getElementById('salesSummary');
+  grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Analyzing historical truck trends...</div>';
+
+  try {
+    const allRows = await sbFetchAll(
+      'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&order=created_at.asc'
+    );
+
+    const byCode = new Map();
+    for (const r of allRows) {
+      const stockNum = Number(r.stock);
+      if (isNaN(stockNum)) continue;
+      if (!byCode.has(r.code)) byCode.set(r.code, []);
+      byCode.get(r.code).push({
+        ...r,
+        stockNum,
+        expectedNum: Number(r.expected) || 0,
+        ts: new Date(r.created_at).getTime()
+      });
+    }
+
+    const forecasts = [];
+
+    for (const [code, history] of byCode.entries()) {
+      const uniqueTrucks = [];
+      const seenTrucks = new Set();
+      for (const h of history) {
+        if (!seenTrucks.has(h.truck_number)) {
+          seenTrucks.add(h.truck_number);
+          uniqueTrucks.push(h);
+        }
+      }
+
+      if (uniqueTrucks.length < 2) continue;
+
+      let totalSold = 0;
+      let totalDays = 0;
+
+      for (let i = 1; i < uniqueTrucks.length; i++) {
+        const prev = uniqueTrucks[i - 1];
+        const curr = uniqueTrucks[i];
+        const daysDiff = Math.max((curr.ts - prev.ts) / (1000 * 60 * 60 * 24), 0.25);
+
+        let sold = (prev.stockNum + prev.expectedNum) - curr.stockNum;
+        if (sold < 0) sold = Math.max(prev.stockNum - curr.stockNum, 0);
+
+        totalSold += sold;
+        totalDays += daysDiff;
+      }
+
+      const latest = uniqueTrucks[uniqueTrucks.length - 1];
+      const dailyRate = totalDays > 0 ? totalSold / totalDays : 0;
+      const availableNow = Math.max(latest.stockNum, 0) + latest.expectedNum;
+      const daysLeft = dailyRate > 0 ? availableNow / dailyRate : Infinity;
+
+      const trail = uniqueTrucks.slice(-3).map(u => {
+        const dt = new Date(u.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        return `${dt}: ${u.stockNum} (+${u.expectedNum})`;
+      }).join(' → ');
+
+      forecasts.push({
+        code,
+        product: latest.product,
+        department: latest.department,
+        crumbs: [latest.universe, latest.sport, latest.family, latest.sub_family].filter(Boolean).map(esc).join(' › '),
+        price: latest.price,
+        priceNum: Number(latest.price_num) || 0,
+        img: latest.img,
+        snapshots: uniqueTrucks.length,
+        totalSold,
+        dailyRate,
+        currentStock: latest.stockNum,
+        incomingTruck: latest.expectedNum,
+        availableNow,
+        daysLeft,
+        trail,
+        estRevenue: totalSold * (Number(latest.price_num) || 0)
+      });
+    }
+
+    forecasts.sort((a, b) => a.daysLeft - b.daysLeft);
+
+    const urgentCount = forecasts.filter(f => f.daysLeft <= 5).length;
+    const totalEstUnits = forecasts.reduce((s, f) => s + f.totalSold, 0);
+    const totalEstRev = forecasts.reduce((s, f) => s + f.estRevenue, 0);
+
+    summary.innerHTML = `
+      <div class="col-4">
+        <div class="card kpi-card p-2 p-md-3 border-start border-decathlon border-4">
+          <div class="text-muted small fw-semibold">Multi-Truck Items</div>
+          <div class="fs-4 fw-bold text-decathlon">${forecasts.length}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="card kpi-card p-2 p-md-3 border-start border-danger border-4">
+          <div class="text-danger small fw-semibold">Stockout Risk (≤ 5d)</div>
+          <div class="fs-4 fw-bold text-danger">${urgentCount}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="card kpi-card p-2 p-md-3 border-start border-success border-4">
+          <div class="text-success small fw-semibold">Est. Sold (Tracked)</div>
+          <div class="fs-4 fw-bold text-success">${totalEstUnits} <small class="fs-6 text-muted">(~€${Math.round(totalEstRev)})</small></div>
+        </div>
+      </div>
+    `;
+
+    if (forecasts.length === 0) {
+      grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Upload at least 2 trucks containing overlapping items to unlock sales velocity & stockout forecasts.</div>';
+      return;
+    }
+
+    grid.innerHTML = forecasts.map(f => {
+      const isUrgent = f.daysLeft <= 5;
+      const isWarn = f.daysLeft > 5 && f.daysLeft <= 14;
+      const badgeClass = isUrgent ? 'bg-danger text-white' : isWarn ? 'bg-warning text-dark' : 'bg-success-subtle text-success-emphasis';
+      const daysLabel = f.daysLeft === Infinity
+        ? '0 sold so far'
+        : f.daysLeft < 1
+          ? '⚠️ Out in < 24 hrs'
+          : `⏳ Out in ~${f.daysLeft.toFixed(1)} days`;
+
+      const imgUrl = f.img ? String(f.img).trim() : '';
+      const imgHtml = imgUrl
+        ? `<img src="${esc(imgUrl)}" alt="${esc(f.product)}" loading="lazy" class="dec-hero-img" onload="checkBlankImg(this)" onerror="handleImgError(this)" onclick="openImgModal('${esc(imgUrl)}', '${esc(f.code)}', '${esc(f.product)}', '${f.crumbs}')">`
+        : NO_IMG_PLACEHOLDER;
+
+      return `
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="dec-card ${isUrgent ? 'dec-card-zero' : ''}">
+            <div class="dec-hero-box">
+              <span class="dec-dept-badge" style="${getDeptStyle(f.department)}">${esc(f.department)}</span>
+              <span class="dec-code-tag">#${esc(f.code)}</span>
+              ${imgHtml}
+            </div>
+
+            <div class="dec-body">
+              <div class="dec-title">${esc(f.product)}</div>
+
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge rounded-pill ${badgeClass} px-3 py-2">${daysLabel}</span>
+                <span class="small fw-bold text-decathlon">~${f.dailyRate.toFixed(1)} sold / day</span>
+              </div>
+
+              <div class="small text-muted bg-light rounded px-2 py-1 mb-3" style="font-size: 11px;">
+                📊 ${esc(f.trail)}
+              </div>
+
+              <div class="dec-footer pt-2 border-top">
+                <div>
+                  <div class="text-muted" style="font-size:11px;">Est. Sold (${f.snapshots} trucks)</div>
+                  <div class="fw-bold fs-5 text-dark">${f.totalSold} units <small class="text-muted fw-normal">(${esc(f.price)})</small></div>
+                </div>
+                <div class="dec-stock-stack">
+                  <span class="dec-pill dec-pill-truck">📦 Pool: <strong>${f.availableNow}</strong></span>
+                  <span class="dec-pill dec-pill-ok">Store: <strong>${f.currentStock}</strong> + Truck: <strong>${f.incomingTruck}</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    console.error(err);
+    grid.innerHTML = '<div class="col-12 text-center py-5 text-danger">Failed to load sales forecast data.</div>';
+  }
 }
 
 loadTrucks();
