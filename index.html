@@ -36,7 +36,12 @@
       </li>
       <li class="nav-item">
         <button type="button" class="nav-link fw-bold rounded-pill px-4" onclick="switchView('sales', this)">
-          📈 Sales Velocity &amp; Stockout Forecast
+          📈 Sales &amp; Stockout Forecast
+        </button>
+      </li>
+      <li class="nav-item">
+        <button type="button" class="nav-link fw-bold rounded-pill px-4" onclick="switchView('analytics', this)">
+          📊 Analytics
         </button>
       </li>
     </ul>
@@ -116,32 +121,6 @@
     <section id="salesSection" class="d-none mb-5" aria-label="Sales Velocity and Forecast">
       <div id="salesSummary" class="row g-2 g-md-3 mb-3"></div>
 
-      <!-- Visual Analytics Charts -->
-      <div id="salesChartsRow" class="row g-3 mb-4">
-        <div class="col-12 col-lg-6">
-          <div class="card kpi-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="fw-bold text-decathlon mb-0">💶 Est. Revenue by Department</h6>
-              <span class="badge bg-light text-muted">Top Departments</span>
-            </div>
-            <div style="position: relative; height: 230px;">
-              <canvas id="deptRevenueChart"></canvas>
-            </div>
-          </div>
-        </div>
-        <div class="col-12 col-lg-6">
-          <div class="card kpi-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="fw-bold text-decathlon mb-0">🔥 Top 8 Products by Revenue</h6>
-              <span class="badge bg-danger-subtle text-danger">Red = ≤ 5d Stockout Risk</span>
-            </div>
-            <div style="position: relative; height: 230px;">
-              <canvas id="topProductsChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- Sales Filter & Sort Bar -->
       <div class="card filter-card p-3 mb-4">
         <div class="row g-2 align-items-center">
@@ -165,6 +144,61 @@
       </div>
 
       <div id="salesGrid" class="row g-4"></div>
+    </section>
+
+    <!-- Dedicated Analytics Tab -->
+    <section id="analyticsSection" class="d-none mb-5" aria-label="Store Analytics">
+      <div class="card filter-card p-3 mb-4">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-md-4">
+            <select id="analyticsDeptSelect" class="form-select fw-semibold" aria-label="Filter Analytics by Department" onchange="renderAnalyticsTab()">
+              <option value="">All Departments</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-8 text-md-end small text-muted">
+            Based on multi-truck sales velocity &amp; CubeInStore stock trends
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <!-- Department Revenue Chart -->
+        <div class="col-12 col-lg-8">
+          <div class="card kpi-card p-3 h-100">
+            <h6 class="fw-bold text-decathlon mb-3">💶 Estimated Revenue by Department</h6>
+            <div style="position: relative; height: 280px; width: 100%;">
+              <canvas id="deptRevenueChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stockout Urgency Donut Chart -->
+        <div class="col-12 col-lg-4">
+          <div class="card kpi-card p-3 h-100">
+            <h6 class="fw-bold text-decathlon mb-3">⏳ Stockout Risk Breakdown</h6>
+            <div style="position: relative; height: 280px; width: 100%;">
+              <canvas id="stockHealthChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Width Top 10 Products Horizontal Chart -->
+        <div class="col-12">
+          <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold text-decathlon mb-0">🔥 Top 10 Products by Estimated Revenue</h6>
+              <div class="d-flex gap-2 small">
+                <span class="badge bg-danger">≤ 5d Risk</span>
+                <span class="badge bg-warning text-dark">6–14d</span>
+                <span class="badge bg-success">15d+ Healthy</span>
+              </div>
+            </div>
+            <div style="position: relative; height: 340px; width: 100%;">
+              <canvas id="topProductsChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
