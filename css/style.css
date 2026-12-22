@@ -302,14 +302,6 @@ body {
   object-fit: contain;
 }
 
-.dec-hero-img {
-  width: 135px;
-  height: 135px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
 
 .dec-card-zero {
   border: 1.5px solid #f87171;
