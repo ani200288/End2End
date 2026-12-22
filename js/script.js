@@ -486,8 +486,8 @@ function applySalesFilters() {
     const daysLabel = f.daysLeft === Infinity
       ? '0 sold so far'
       : f.daysLeft < 1
-        ? '⚠️ Out in < 24 hrs'
-        : `⏳ Out in ~${f.daysLeft.toFixed(1)} days`;
+        ? ' Out in < 24 hrs'
+        : ` Out in ~${f.daysLeft.toFixed(1)} days`;
 
     const dailyRev = f.dailyRate * f.priceNum;
     const imgUrl = f.img ? String(f.img).trim() : '';
@@ -513,7 +513,7 @@ function applySalesFilters() {
             </div>
 
             <div class="small text-muted bg-light rounded px-2 py-1 mb-3" style="font-size: 11px;">
-              📊 ${esc(f.trail)}
+               ${esc(f.trail)}
             </div>
 
             <div class="dec-footer pt-2 border-top">
