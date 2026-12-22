@@ -13,9 +13,64 @@ let deptChartInstance = null;
 let healthChartInstance = null;
 let topProdChartInstance = null;
 
-const headers = {
-  'apikey': SUPABASE_ANON_KEY
-};
+let adminToken = localStorage.getItem('rfid_admin_token') || '';
+
+function getAuthHeaders(extra = {}) {
+  const h = { 'apikey': SUPABASE_ANON_KEY, ...extra };
+  if (adminToken) h['Authorization'] = `Bearer ${adminToken}`;
+  return h;
+}
+
+function updateAdminUI() {
+  const isAdmin = Boolean(adminToken);
+  document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('d-none', !isAdmin));
+  const authBtn = document.getElementById('btnAdminAuth');
+  if (authBtn) {
+    authBtn.textContent = isAdmin ? '🔓 Logout' : '🔒 Admin';
+    authBtn.classList.toggle('btn-warning', isAdmin);
+    authBtn.classList.toggle('text-dark', isAdmin);
+    authBtn.classList.toggle('btn-outline-light', !isAdmin);
+  }
+}
+
+function handleAdminAuthClick() {
+  if (adminToken) {
+    if (confirm('Sign out of Admin mode?')) {
+      adminToken = '';
+      localStorage.removeItem('rfid_admin_token');
+      updateAdminUI();
+    }
+  } else {
+    document.getElementById('adminLoginErr').classList.add('d-none');
+    new bootstrap.Modal(document.getElementById('adminLoginModal')).show();
+  }
+}
+
+async function submitAdminLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPass').value;
+  const errEl = document.getElementById('adminLoginErr');
+  errEl.classList.add('d-none');
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || 'Invalid credentials');
+
+    adminToken = data.access_token;
+    localStorage.setItem('rfid_admin_token', adminToken);
+    bootstrap.Modal.getInstance(document.getElementById('adminLoginModal'))?.hide();
+    updateAdminUI();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.remove('d-none');
+  }
+}
 
 const esc = s => String(s ?? '')
   .replace(/&/g, '&amp;')
@@ -100,8 +155,14 @@ async function switchView(view, btnEl) {
 async function sbFetch(path, options = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
-    headers: { ...headers, ...(options.headers || {}) }
+    headers: getAuthHeaders(options.headers || {})
   });
+  if (res.status === 401 && adminToken) {
+    adminToken = '';
+    localStorage.removeItem('rfid_admin_token');
+    updateAdminUI();
+    throw new Error('Admin session expired — please sign in again.');
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   if (res.status === 204 || options.method === 'DELETE' || options.method === 'PATCH') return null;
   return res.json();
@@ -123,6 +184,7 @@ async function sbFetchAll(basePath) {
 }
 
 async function deleteSelectedTruck() {
+  if (!adminToken) return alert('Admin login required.');
   const truck = document.getElementById('truckSelect').value;
   if (!truck) return alert('No truck selected.');
   if (!confirm(`Delete all items for Truck ${truck}?`)) return;
@@ -131,24 +193,26 @@ async function deleteSelectedTruck() {
     await loadTrucks();
     if (activeView === 'sales' || activeView === 'analytics') await loadSalesForecast();
   } catch (err) {
-    alert('Failed to delete truck — check Supabase DELETE permissions.');
+    alert(err.message || 'Failed to delete truck — check Admin permissions.');
     console.error(err);
   }
 }
 
 async function clearAllDatabase() {
+  if (!adminToken) return alert('Admin login required.');
   if (!confirm('Are you sure you want to delete ALL trucks and items from the database?')) return;
   try {
     await sbFetch('truck_items?id=gt.0', { method: 'DELETE' });
     await loadTrucks();
     if (activeView === 'sales' || activeView === 'analytics') await loadSalesForecast();
   } catch (err) {
-    alert('Failed to clear database — check Supabase DELETE permissions.');
+    alert(err.message || 'Failed to clear database — check Admin permissions.');
     console.error(err);
   }
 }
 
 async function clearForecastData() {
+  if (!adminToken) return alert('Admin login required.');
   if (!confirm('Clear all historical forecast data? (Your current active trucks in the Truck Finder tab will remain untouched.)')) return;
   try {
     await sbFetch('truck_items?is_archived=eq.true', { method: 'DELETE' });
@@ -159,7 +223,7 @@ async function clearForecastData() {
     });
     await loadSalesForecast();
   } catch (err) {
-    alert('Failed to clear forecast data — check Supabase UPDATE/DELETE permissions.');
+    alert(err.message || 'Failed to clear forecast data — check Admin permissions.');
     console.error(err);
   }
 }
@@ -760,4 +824,5 @@ function renderAnalyticsTab() {
   });
 }
 
+updateAdminUI();
 loadTrucks();
