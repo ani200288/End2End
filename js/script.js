@@ -9,6 +9,8 @@ let activeView = 'truck';
 let allForecasts = [];
 let onlyUrgent = false;
 let salesSort = { key: 'daysLeft', asc: true };
+let deptChartInstance = null;
+let topProdChartInstance = null;
 
 const headers = {
   'apikey': SUPABASE_ANON_KEY
@@ -452,6 +454,105 @@ function sortSalesBy(key, asc, btnEl) {
   applySalesFilters();
 }
 
+function renderSalesCharts(items) {
+  const chartsRow = document.getElementById('salesChartsRow');
+  if (!chartsRow) return;
+
+  if (!items || items.length === 0 || typeof Chart === 'undefined') {
+    chartsRow.classList.add('d-none');
+    return;
+  }
+  chartsRow.classList.remove('d-none');
+
+  // 1. Aggregate Revenue by Department
+  const deptMap = new Map();
+  for (const f of items) {
+    const d = f.department || 'Other';
+    deptMap.set(d, (deptMap.get(d) || 0) + f.estRevenue);
+  }
+  const sortedDepts = Array.from(deptMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 7);
+
+  if (deptChartInstance) deptChartInstance.destroy();
+  deptChartInstance = new Chart(document.getElementById('deptRevenueChart'), {
+    type: 'bar',
+    data: {
+      labels: sortedDepts.map(([name]) => name.length > 22 ? name.slice(0, 20) + '…' : name),
+      datasets: [{
+        label: 'Est. Revenue (€)',
+        data: sortedDepts.map(([, rev]) => Number(rev.toFixed(2))),
+        backgroundColor: '#3643BA',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: ctx => ` €${ctx.parsed.x.toFixed(2)}` }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { callback: val => `€${val}` },
+          grid: { color: '#f1f5f9' }
+        },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 2. Top 8 Products by Revenue (Color-coded by Stockout Urgency)
+  const topProducts = [...items]
+    .filter(f => f.estRevenue > 0)
+    .sort((a, b) => b.estRevenue - a.estRevenue)
+    .slice(0, 8);
+
+  if (topProdChartInstance) topProdChartInstance.destroy();
+  topProdChartInstance = new Chart(document.getElementById('topProductsChart'), {
+    type: 'bar',
+    data: {
+      labels: topProducts.map(p => p.product.length > 18 ? p.product.slice(0, 16) + '…' : p.product),
+      datasets: [{
+        label: 'Est. Revenue (€)',
+        data: topProducts.map(p => Number(p.estRevenue.toFixed(2))),
+        backgroundColor: topProducts.map(p =>
+          p.daysLeft <= 5 ? '#dc2626' : p.daysLeft <= 14 ? '#f59e0b' : '#10b981'
+        ),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const item = topProducts[ctx.dataIndex];
+              return ` €${item.estRevenue.toFixed(2)} (${item.totalSold} sold)`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { callback: val => `€${val}` },
+          grid: { color: '#f1f5f9' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
 function applySalesFilters() {
   const dept = document.getElementById('salesDeptSelect').value;
   const q = document.getElementById('salesSearch').value.toLowerCase().trim();
@@ -496,6 +597,8 @@ function applySalesFilters() {
       </div>
     </div>
   `;
+
+  renderSalesCharts(filtered);
 
   const grid = document.getElementById('salesGrid');
   if (allForecasts.length === 0) {
