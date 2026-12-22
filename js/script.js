@@ -9,7 +9,34 @@ const headers = {
   'apikey': SUPABASE_ANON_KEY
 };
 
-const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = s => String(s ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+const NO_IMG_PLACEHOLDER = `
+  <div class="dec-hero-placeholder">
+    <svg xmlns="http://w3.org" width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+    </svg>
+    <span>No Image</span>
+  </div>
+`;
+
+function handleImgError(imgEl) {
+  if (!imgEl || !imgEl.parentElement) return;
+  imgEl.insertAdjacentHTML('afterend', NO_IMG_PLACEHOLDER);
+  imgEl.remove();
+}
+
+function checkBlankImg(imgEl) {
+  // Catches 1x1 or tiny blank white placeholder images returned by Decathlon's CDN
+  if (imgEl.naturalWidth <= 10 || imgEl.naturalHeight <= 10) {
+    handleImgError(imgEl);
+  }
+}
 
 // Consistent modern color coordination per department
 const DEPT_PALETTES = [
@@ -217,9 +244,10 @@ function applyFilters() {
     const deptStyle = getDeptStyle(r.department);
     const crumbs = [r.universe, r.sport, r.family, r.sub_family].filter(Boolean).map(esc).join(' › ');
 
-    const imgHtml = r.img
-      ? `<img src="${esc(r.img)}" loading="lazy" class="dec-hero-img" onclick="openImgModal('${esc(r.img)}', '${esc(r.code)}', '${esc(r.product)}', '${crumbs}')">`
-      : `<div class="dec-hero-placeholder">No Image</div>`;
+    const imgUrl = r.img ? String(r.img).trim() : '';
+    const imgHtml = imgUrl
+      ? `<img src="${esc(imgUrl)}" alt="${esc(r.product)}" loading="lazy" class="dec-hero-img" onload="checkBlankImg(this)" onerror="handleImgError(this)" onclick="openImgModal('${esc(imgUrl)}', '${esc(r.code)}', '${esc(r.product)}', '${crumbs}')">`
+      : NO_IMG_PLACEHOLDER;
 
     const cubePillClass = r.is_zero_stock ? 'dec-pill dec-pill-zero' : 'dec-pill dec-pill-ok';
     const cubeDot = r.is_zero_stock ? '<span class="dec-zero-dot"></span>' : '';
