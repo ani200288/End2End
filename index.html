@@ -16,10 +16,11 @@
         <span class="navbar-brand fw-bold mb-0 h1 tracking-tight">DECATHLON • RFID Truck Finder</span>
         <small id="summary" class="text-white-50">Connecting to database...</small>
       </div>
-      <div class="d-flex gap-2 mt-2 mt-sm-0">
+      <div class="d-flex gap-2 mt-2 mt-sm-0 align-items-center">
         <button type="button" class="btn btn-nav-refresh btn-sm fw-bold shadow-sm" onclick="loadTrucks()">Refresh</button>
-        <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold" onclick="deleteSelectedTruck()">Delete Truck</button>
-        <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold" onclick="clearAllDatabase()">Clear All</button>
+        <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none" onclick="deleteSelectedTruck()">Delete Truck</button>
+        <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none" onclick="clearAllDatabase()">Clear All</button>
+        <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold" onclick="handleAdminAuthClick()">🔒 Admin</button>
       </div>
     </div>
   </nav>
@@ -138,7 +139,7 @@
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High → Low</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High → Low</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High → Low</button>
-            <button type="button" class="btn btn-outline-secondary btn-pill" onclick="clearForecastData()">🗑️ Clear Forecast Data</button>
+            <button type="button" class="btn btn-outline-secondary btn-pill admin-only d-none" onclick="clearForecastData()">🗑️ Clear Forecast Data</button>
           </div>
         </div>
       </div>
@@ -232,12 +233,10 @@
           <h5 id="detailTitle" class="fw-bold mb-1">Product Name</h5>
           <div id="detailCrumbs" class="small text-muted mb-3"></div>
 
-          <!-- Tap-to-Copy Item Code Button -->
           <button id="detailCopyBtn" type="button" class="btn btn-outline-primary rounded-pill fw-bold px-4 py-2 mb-3">
             📋 Copy Code: #0000000
           </button>
 
-          <!-- Key Stats Grid -->
           <div class="row g-2 text-start bg-light rounded-3 p-3 mb-2">
             <div class="col-6">
               <div class="text-muted" style="font-size:11px;">Est. Revenue</div>
@@ -263,8 +262,30 @@
     </div>
   </div>
 
+  <!-- Admin Login Modal -->
+  <div class="modal fade" id="adminLoginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-0">
+          <h6 class="modal-title fw-bold text-decathlon">🔒 Admin Login</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form onsubmit="submitAdminLogin(event)" class="modal-body">
+          <div class="mb-2">
+            <input id="adminEmail" type="email" class="form-control form-control-sm" placeholder="Admin Email" required autocomplete="username">
+          </div>
+          <div class="mb-3">
+            <input id="adminPass" type="password" class="form-control form-control-sm" placeholder="Password" required autocomplete="current-password">
+          </div>
+          <div id="adminLoginErr" class="text-danger small mb-2 d-none"></div>
+          <button type="submit" class="btn btn-primary w-100 btn-sm fw-bold rounded-pill" style="background:#3643BA;">Sign In</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="js/bootstrap.bundle.min.js"></script>
   <script src="js/chart.umd.min.js"></script>
-  <script src="js/script.js"></script>
+  <script src="js/script.js?v=5"></script>
 </body>
 </html>
