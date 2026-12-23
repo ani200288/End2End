@@ -1012,7 +1012,7 @@ async function promptInstallApp() {
   deferredInstallPrompt = null;
   document.getElementById('btnInstallApp')?.classList.add('d-none');
 }
-function testOpenScheme(url) {
-  window.location.href = url;
+function testOpenCube(pkgName) {
+  window.location.href = `intent://#Intent;package=${pkgName};action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end`;
 }
 
