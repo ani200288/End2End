@@ -123,6 +123,7 @@
         <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none px-2 py-1" style="font-size: 12px;" onclick="deleteSelectedTruck()">Del</button>
         <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none px-2 py-1" style="font-size: 12px;" onclick="clearAllDatabase()">Clear</button>
         <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold px-2 py-1" style="font-size: 12px;" onclick="handleAdminAuthClick()">Admin</button>
+        <button type="button" class="btn btn-outline-light btn-nav-outline fw-bold" onclick="openTutorialModal()" title="How to use End3End">?</button>
       </div>
     </div>
   </nav>
@@ -418,6 +419,35 @@
           <div id="adminLoginErr" class="text-danger small mb-2 d-none"></div>
           <button type="submit" class="btn btn-primary w-100 btn-sm fw-bold rounded-pill" style="background:#2B3EB4;">Sign In</button>
         </form>
+      </div>
+    </div>
+  </div>
+  <!-- Interactive Floor Guide / Tutorial Modal -->
+  <div class="modal fade" id="tutorialModal" tabindex="-1" aria-labelledby="tutorialTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+        <!-- Header -->
+        <div class="modal-header text-white border-0 py-3 px-4" style="background: linear-gradient(135deg, #2B3EB4, #26308E);">
+          <div>
+            <span class="badge bg-white text-decathlon fw-bold rounded-pill mb-1" id="tutStepBadge" style="font-size: 11px;">Step 1 of 4</span>
+            <h5 class="modal-title fw-bold mb-0" id="tutorialTitle">Truck Finder &amp; 0-Stock Alerts</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <!-- Step Body -->
+        <div class="modal-body p-4">
+          <div id="tutStepContent"></div>
+
+          <!-- Progress Dots -->
+          <div class="d-flex justify-content-center gap-2 mt-4" id="tutDots"></div>
+        </div>
+
+        <!-- Footer Controls -->
+        <div class="modal-footer border-0 bg-light px-4 py-3 d-flex justify-content-between">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold" id="tutPrevBtn" onclick="changeTutStep(-1)">Back</button>
+          <button type="button" class="btn rounded-pill px-4 fw-bold text-white" id="tutNextBtn" style="background:#2B3EB4;" onclick="changeTutStep(1)">Next</button>
+        </div>
       </div>
     </div>
   </div>
