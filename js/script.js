@@ -1,6 +1,22 @@
 const SUPABASE_URL = 'https://' + 'zjpxcnzdbvuhuachbtfq' + '.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqcHhjbnpkYnZ1aHVhY2hidGZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDcwMjgsImV4cCI6MjExMzI4MzAyOH0.Qw0P9_4VmRYAYtzHavtSU3OK2Nt19ivKgpWCOfPDc_U';
 
+// Ensure Flatpickr CSS & JS load cleanly even if CDN link in HTML was shortened
+(function ensureFlatpickrLoaded() {
+  if (!document.querySelector('link[href*="flatpickr"]')) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://' + 'cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css';
+    document.head.appendChild(css);
+  }
+  if (typeof flatpickr === 'undefined' && !document.querySelector('script[src*="flatpickr.min.js"]')) {
+    const s = document.createElement('script');
+    s.src = 'https://' + 'cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.js';
+    s.onload = () => initSalesDatePickers();
+    document.head.appendChild(s);
+  }
+})();
+
 let currentItems = [];
 let onlyZero = false;
 let currentSort = { key: 'sort_stock', asc: true };
@@ -12,6 +28,10 @@ let salesSort = { key: 'daysLeft', asc: true };
 let deptChartInstance = null;
 let healthChartInstance = null;
 let topProdChartInstance = null;
+
+let truckDateSet = new Set();
+let fromPicker = null;
+let toPicker = null;
 
 let adminToken = localStorage.getItem('rfid_admin_token') || '';
 
@@ -26,7 +46,7 @@ function updateAdminUI() {
   document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('d-none', !isAdmin));
   const authBtn = document.getElementById('btnAdminAuth');
   if (authBtn) {
-    authBtn.textContent = isAdmin ? '🔓 Logout' : '🔒 Admin';
+    authBtn.textContent = isAdmin ? 'Logout' : 'Admin';
     authBtn.classList.toggle('btn-warning', isAdmin);
     authBtn.classList.toggle('text-dark', isAdmin);
     authBtn.classList.toggle('btn-outline-light', !isAdmin);
@@ -392,7 +412,7 @@ function applyFilters() {
               <div class="dec-price">${esc(r.price)}</div>
               <div class="dec-stock-stack">
                 <span class="dec-pill dec-pill-truck">
-                  🚚 In Truck: <strong>${r.expected ?? 0}</strong>
+                  In Truck: <strong>${r.expected ?? 0}</strong>
                 </span>
                 <span class="${cubePillClass}">
                   ${cubeDot}CubeInStore: <strong>${esc(r.stock)}</strong>
@@ -407,9 +427,86 @@ function applyFilters() {
 }
 
 // ==========================================
-// SALES VELOCITY & STOCKOUT FORECAST ENGINE
+// DATE PICKERS & VALIDATION (FLATPICKR)
 // ==========================================
+function toLocalYMD(dateInput) {
+  const d = new Date(dateInput);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function initSalesDatePickers() {
+  if (typeof flatpickr === 'undefined') return;
+  const fromEl = document.getElementById('salesFromDate');
+  const toEl = document.getElementById('salesToDate');
+  if (!fromEl || !toEl) return;
+
+  const markTruckDays = (dObj, dStr, fp, dayElem) => {
+    const ymd = toLocalYMD(dayElem.dateObj);
+    if (truckDateSet.has(ymd)) {
+      dayElem.classList.add('has-truck');
+      dayElem.title = 'Truck delivery recorded on this date';
+    }
+  };
+
+  if (!fromPicker) {
+    fromPicker = flatpickr(fromEl, {
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'j M Y',
+      disableMobile: true,
+      onDayCreate: markTruckDays,
+      onChange: () => onSalesDateChange()
+    });
+  } else {
+    fromPicker.redraw();
+  }
+
+  if (!toPicker) {
+    toPicker = flatpickr(toEl, {
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'j M Y',
+      disableMobile: true,
+      onDayCreate: markTruckDays,
+      onChange: () => onSalesDateChange()
+    });
+  } else {
+    toPicker.redraw();
+  }
+}
+
+async function onSalesDateChange() {
+  const fromEl = document.getElementById('salesFromDate');
+  const toEl = document.getElementById('salesToDate');
+  let fromVal = fromEl?.value || '';
+  let toVal = toEl?.value || '';
+
+  // Prevent invalid ranges: "To" cannot precede "From"
+  if (fromVal && toVal && toVal < fromVal) {
+    toVal = fromVal;
+    if (toPicker) toPicker.setDate(fromVal, false);
+    else if (toEl) toEl.value = fromVal;
+  }
+
+  // Grey out illogical dates in both calendars
+  if (toPicker) toPicker.set('minDate', fromVal || null);
+  if (fromPicker) fromPicker.set('maxDate', toVal || null);
+
+  await loadSalesForecast();
+}
+
 async function resetSalesDates() {
+  if (fromPicker) {
+    fromPicker.clear(false);
+    fromPicker.set('maxDate', null);
+  }
+  if (toPicker) {
+    toPicker.clear(false);
+    toPicker.set('minDate', null);
+  }
   const fromEl = document.getElementById('salesFromDate');
   const toEl = document.getElementById('salesToDate');
   if (fromEl) fromEl.value = '';
@@ -417,6 +514,9 @@ async function resetSalesDates() {
   await loadSalesForecast();
 }
 
+// ==========================================
+// SALES VELOCITY & STOCKOUT FORECAST ENGINE
+// ==========================================
 async function loadSalesForecast() {
   const grid = document.getElementById('salesGrid');
   if (grid) grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Analyzing historical truck trends...</div>';
@@ -437,6 +537,11 @@ async function loadSalesForecast() {
     }
 
     const allRows = await sbFetchAll(queryPath);
+
+    if (!fromVal && !toVal) {
+      truckDateSet = new Set(allRows.map(r => toLocalYMD(r.created_at)));
+    }
+    initSalesDatePickers();
 
     const byCode = new Map();
     for (const r of allRows) {
@@ -488,7 +593,7 @@ async function loadSalesForecast() {
       const trail = uniqueTrucks.slice(-3).map(u => {
         const dt = new Date(u.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
         return `${dt}: ${u.stockNum} (+${u.expectedNum})`;
-      }).join(' → ');
+      }).join(' -> ');
 
       forecasts.push({
         code,
@@ -532,7 +637,6 @@ async function loadSalesForecast() {
   }
 }
 
-
 function toggleUrgent() {
   onlyUrgent = !onlyUrgent;
   const btn = document.getElementById('btnUrgent');
@@ -554,7 +658,7 @@ function applySalesFilters() {
 
   const deptScoped = dept ? allForecasts.filter(f => f.department === dept) : allForecasts;
   const urgentInScope = deptScoped.filter(f => f.daysLeft <= 5).length;
-  document.getElementById('btnUrgent').textContent = `⚠️ Risk ≤ 5d (${urgentInScope})`;
+  document.getElementById('btnUrgent').textContent = `Risk <= 5d (${urgentInScope})`;
 
   const filtered = deptScoped.filter(f => {
     const okTxt = !q || `${f.code} ${f.product} ${f.family} ${f.sub_family}`.toLowerCase().includes(q);
@@ -581,7 +685,7 @@ function applySalesFilters() {
     </div>
     <div class="col-4">
       <div class="card kpi-card p-2 p-md-3 border-start border-danger border-4">
-        <div class="text-danger small fw-semibold">Stockout Risk (≤ 5d)</div>
+        <div class="text-danger small fw-semibold">Stockout Risk (&lt;= 5d)</div>
         <div class="fs-4 fw-bold text-danger">${urgentCount}</div>
       </div>
     </div>
@@ -595,7 +699,10 @@ function applySalesFilters() {
 
   const grid = document.getElementById('salesGrid');
   if (allForecasts.length === 0) {
-    grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Upload at least 2 trucks containing overlapping items to unlock sales velocity & stockout forecasts.</div>';
+    const hasDates = document.getElementById('salesFromDate')?.value || document.getElementById('salesToDate')?.value;
+    grid.innerHTML = hasDates
+      ? '<div class="col-12 text-center py-5 text-muted">No overlapping multi-truck items found in this date range. Try widening your dates or clicking All Dates.</div>'
+      : '<div class="col-12 text-center py-5 text-muted">Upload at least 2 trucks containing overlapping items to unlock sales velocity &amp; stockout forecasts.</div>';
     return;
   }
   if (filtered.length === 0) {
@@ -610,8 +717,8 @@ function applySalesFilters() {
     const daysLabel = f.daysLeft === Infinity
       ? '0 sold so far'
       : f.daysLeft < 1
-        ? '⚠️ Out in < 24 hrs'
-        : `⏳ Out in ~${f.daysLeft.toFixed(1)} days`;
+        ? 'Out in < 24 hrs'
+        : `Out in ~${f.daysLeft.toFixed(1)} days`;
 
     const imgUrl = f.img ? String(f.img).trim() : '';
     const imgHtml = imgUrl
@@ -636,7 +743,7 @@ function applySalesFilters() {
             </div>
 
             <div class="small text-muted bg-light rounded px-2 py-1 mb-3" style="font-size: 11px;">
-              📊 ${esc(f.trail)}
+              ${esc(f.trail)}
             </div>
 
             <div class="dec-footer pt-2 border-top">
@@ -648,7 +755,7 @@ function applySalesFilters() {
                 </div>
               </div>
               <div class="dec-stock-stack">
-                <span class="dec-pill dec-pill-truck">📦 Pool: <strong>${f.availableNow}</strong></span>
+                <span class="dec-pill dec-pill-truck">Pool: <strong>${f.availableNow}</strong></span>
                 <span class="dec-pill dec-pill-ok">Store: <strong>${f.currentStock}</strong> + Truck: <strong>${f.incomingTruck}</strong></span>
               </div>
             </div>
@@ -694,20 +801,20 @@ async function openProductDetail(item) {
   daysEl.textContent = item.daysLeft === Infinity
     ? '0 sold so far'
     : item.daysLeft < 1
-      ? '⚠️ Out in < 24 hrs'
-      : `⏳ Out in ~${item.daysLeft.toFixed(1)} days`;
+      ? 'Out in < 24 hrs'
+      : `Out in ~${item.daysLeft.toFixed(1)} days`;
   daysEl.className = item.daysLeft <= 5 ? 'fw-bold text-danger' : item.daysLeft <= 14 ? 'fw-bold text-warning' : 'fw-bold text-success';
 
-  document.getElementById('detailTrail').textContent = `📊 ${item.trail}`;
+  document.getElementById('detailTrail').textContent = item.trail;
 
   const copyBtn = document.getElementById('detailCopyBtn');
   const copyCode = async () => {
     try {
       await navigator.clipboard.writeText(String(item.code));
-      copyBtn.innerHTML = `✅ Copied <strong>#${esc(item.code)}</strong>!`;
+      copyBtn.innerHTML = `Copied <strong>#${esc(item.code)}</strong>`;
       copyBtn.className = 'btn btn-success rounded-pill fw-bold px-4 py-2 mb-3';
     } catch {
-      copyBtn.innerHTML = `📋 Copy Code: <strong>#${esc(item.code)}</strong>`;
+      copyBtn.innerHTML = `Copy Code: <strong>#${esc(item.code)}</strong>`;
       copyBtn.className = 'btn btn-outline-primary rounded-pill fw-bold px-4 py-2 mb-3';
     }
   };
@@ -776,7 +883,7 @@ function renderAnalyticsTab() {
   healthChartInstance = new Chart(document.getElementById('stockHealthChart'), {
     type: 'doughnut',
     data: {
-      labels: ['Critical (≤ 5d)', 'Warning (6–14d)', 'Healthy (15d+)'],
+      labels: ['Critical (<= 5d)', 'Warning (6-14d)', 'Healthy (15d+)'],
       datasets: [{
         data: [critical, warning, healthy],
         backgroundColor: ['#dc2626', '#f59e0b', '#10b981'],
@@ -804,7 +911,7 @@ function renderAnalyticsTab() {
   topProdChartInstance = new Chart(document.getElementById('topProductsChart'), {
     type: 'bar',
     data: {
-      labels: topProducts.map(p => p.product.length > 26 ? p.product.slice(0, 24) + '…' : p.product),
+      labels: topProducts.map(p => p.product.length > 26 ? p.product.slice(0, 24) + '...' : p.product),
       datasets: [{
         label: 'Est. Revenue (€)',
         data: topProducts.map(p => Number(p.estRevenue.toFixed(2))),
