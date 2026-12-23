@@ -5,7 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RFID Truck &amp; Department Stock Finder</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://jsdelivr.net">
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .flatpickr-day.has-truck {
+      background: #eef2ff;
+      border-color: #3643ba;
+      color: #3643ba;
+      font-weight: 700;
+    }
+    .flatpickr-day.has-truck::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .flatpickr-day.has-truck.selected {
+      background: #3643ba;
+      color: #fff;
+    }
+  </style>
 </head>
 <body>
 
@@ -32,17 +56,17 @@
     <ul class="nav nav-pills mb-3 gap-2" id="viewTabs">
       <li class="nav-item">
         <button type="button" class="nav-link active fw-bold rounded-pill px-4" onclick="switchView('truck', this)">
-          🚚 Truck Stock Finder
+          Truck Stock Finder
         </button>
       </li>
       <li class="nav-item">
         <button type="button" class="nav-link fw-bold rounded-pill px-4" onclick="switchView('sales', this)">
-          📈 Sales &amp; Stockout Forecast
+          Sales &amp; Stockout Forecast
         </button>
       </li>
       <li class="nav-item">
         <button type="button" class="nav-link fw-bold rounded-pill px-4" onclick="switchView('analytics', this)">
-          📊 Analytics
+          Analytics
         </button>
       </li>
     </ul>
@@ -106,9 +130,9 @@
 
         <div class="col-12 col-md-8 d-flex flex-wrap gap-2 justify-content-md-end mt-2 mt-md-0">
           <button id="btnZero" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleZero()">0 Stock Only (0)</button>
-          <button type="button" class="btn btn-sort btn-pill active-sort" onclick="sortBy('sort_stock', true, this)">Stock: Low → High</button>
-          <button type="button" class="btn btn-sort btn-pill" onclick="sortBy('price_num', false, this)">Price: High → Low</button>
-          <button type="button" class="btn btn-sort btn-pill" onclick="sortBy('price_num', true, this)">Price: Low → High</button>
+          <button type="button" class="btn btn-sort btn-pill active-sort" onclick="sortBy('sort_stock', true, this)">Stock: Low to High</button>
+          <button type="button" class="btn btn-sort btn-pill" onclick="sortBy('price_num', false, this)">Price: High to Low</button>
+          <button type="button" class="btn btn-sort btn-pill" onclick="sortBy('price_num', true, this)">Price: Low to High</button>
         </div>
       </div>
     </section>
@@ -136,23 +160,23 @@
           <div class="col-6 col-md-3">
             <div class="input-group input-group-sm">
               <span class="input-group-text">From</span>
-              <input id="salesFromDate" type="date" class="form-control" aria-label="From Date" onchange="loadSalesForecast()">
+              <input id="salesFromDate" type="text" class="form-control bg-white" placeholder="Start date" aria-label="From Date" onchange="onSalesDateChange()">
             </div>
           </div>
           <div class="col-6 col-md-3">
             <div class="input-group input-group-sm">
               <span class="input-group-text">To</span>
-              <input id="salesToDate" type="date" class="form-control" aria-label="To Date" onchange="loadSalesForecast()">
+              <input id="salesToDate" type="text" class="form-control bg-white" placeholder="End date" aria-label="To Date" onchange="onSalesDateChange()">
             </div>
           </div>
 
           <div class="col-12 d-flex flex-wrap gap-2 justify-content-md-end mt-2">
             <button type="button" class="btn btn-outline-secondary btn-pill" onclick="resetSalesDates()">All Dates</button>
-            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleUrgent()">Risk ≤ 5d (0)</button>
+            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleUrgent()">Risk &lt;= 5d (0)</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill active-sort" onclick="sortSalesBy('daysLeft', true, this)">Stockout: Soonest</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High → Low</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High → Low</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High → Low</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High to Low</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High to Low</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High to Low</button>
             <button type="button" class="btn btn-outline-secondary btn-pill admin-only d-none" onclick="clearForecastData()">Clear Forecast Data</button>
           </div>
         </div>
@@ -190,7 +214,7 @@
         <!-- Stockout Urgency Donut Chart -->
         <div class="col-12 col-lg-4">
           <div class="card kpi-card p-3 h-100">
-            <h6 class="fw-bold text-decathlon mb-3">⏳ Stockout Risk Breakdown</h6>
+            <h6 class="fw-bold text-decathlon mb-3">Stockout Risk Breakdown</h6>
             <div style="position: relative; height: 280px; width: 100%;">
               <canvas id="stockHealthChart"></canvas>
             </div>
@@ -203,8 +227,8 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h6 class="fw-bold text-decathlon mb-0">Top 10 Products by Estimated Revenue</h6>
               <div class="d-flex gap-2 small">
-                <span class="badge bg-danger">≤ 5d Risk</span>
-                <span class="badge bg-warning text-dark">6–14d</span>
+                <span class="badge bg-danger">&lt;= 5d Risk</span>
+                <span class="badge bg-warning text-dark">6-14d</span>
                 <span class="badge bg-success">15d+ Healthy</span>
               </div>
             </div>
@@ -248,7 +272,7 @@
           <div id="detailCrumbs" class="small text-muted mb-3"></div>
 
           <button id="detailCopyBtn" type="button" class="btn btn-outline-primary rounded-pill fw-bold px-4 py-2 mb-3">
-            📋 Copy Code: #0000000
+            Copy Code: #0000000
           </button>
 
           <div class="row g-2 text-start bg-light rounded-3 p-3 mb-2">
@@ -281,7 +305,7 @@
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content border-0 shadow-lg rounded-4">
         <div class="modal-header border-0 pb-0">
-          <h6 class="modal-title fw-bold text-decathlon">🔒 Admin Login</h6>
+          <h6 class="modal-title fw-bold text-decathlon">Admin Login</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form onsubmit="submitAdminLogin(event)" class="modal-body">
@@ -300,6 +324,7 @@
 
   <script src="js/bootstrap.bundle.min.js"></script>
   <script src="js/chart.umd.min.js"></script>
-  <script src="js/script.js?v=6"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="js/script.js?v=7"></script>
 </body>
 </html>
