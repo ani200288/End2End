@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>End3End Ballymun</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
   <link rel="icon" type="image/jpeg" href="img/favicon.jpeg">
   <link rel="apple-touch-icon" href="img/favicon.jpeg">
   <link rel="manifest" href="manifest.json">
@@ -44,6 +44,26 @@
   </style>
 </head>
 <body>
+
+  <!-- Installed App Animated Splash Screen -->
+  <div id="appSplash" onclick="hideAppSplash()" style="display:none; position:fixed; inset:0; z-index:9999; background:#2B3EB4; align-items:center; justify-content:center; transition: opacity 0.35s ease;">
+    <video id="splashVideo" src="img/splash.mp4" autoplay muted playsinline style="width:260px; max-width:75vw; height:auto; border-radius:24px;"></video>
+  </div>
+  <script>
+    (function () {
+      const isApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const splash = document.getElementById('appSplash');
+      if (!isApp || !splash) return;
+      splash.style.display = 'flex';
+      window.hideAppSplash = function () {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 350);
+      };
+      const vid = document.getElementById('splashVideo');
+      if (vid) vid.onended = window.hideAppSplash;
+      setTimeout(window.hideAppSplash, 2200);
+    })();
+  </script>
 
   <!-- Ultra-Compact Top Navigation -->
   <nav class="navbar navbar-dark navbar-sport shadow-sm mb-2 py-2">
