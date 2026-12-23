@@ -46,38 +46,8 @@
 <body>
 
   <!-- Installed App Animated Splash Screen -->
-  <div id="appSplash" onclick="hideAppSplash()" style="display:none; position:fixed; inset:0; z-index:9999; background:#2B3EB4; flex-direction:column; align-items:center; justify-content:center; transition: opacity 0.35s ease;">
-    <style>
-      @keyframes truckDriveIn {
-        0% { transform: translateX(-65px); opacity: 0; }
-        35% { transform: translateX(6px); opacity: 1; }
-        55% { transform: translateX(0); }
-        100% { transform: translateX(0); }
-      }
-      @keyframes truckBounce {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-3px); }
-      }
-      .splash-truck-wrap { animation: truckDriveIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-      .splash-truck-body { animation: truckBounce 0.45s ease-in-out infinite; }
-    </style>
-    <div class="splash-truck-wrap">
-      <svg class="splash-truck-body" width="180" height="120" viewBox="0 0 220 140" fill="none" xmlns="http://w3.org">
-        <!-- Cargo Box -->
-        <rect x="16" y="24" width="124" height="76" rx="10" fill="#FFFFFF"/>
-        <!-- Decathlon Sail Arc + Text -->
-        <path d="M54 58 C64 42, 92 42, 102 58" stroke="#2B3EB4" stroke-width="5" stroke-linecap="round"/>
-        <text x="78" y="80" text-anchor="middle" fill="#2B3EB4" font-family="system-ui, sans-serif" font-weight="900" font-size="16" letter-spacing="0.5">DECATHLON</text>
-        <!-- Cab -->
-        <path d="M144 46 H178 L198 72 V100 H144 V46 Z" fill="#FFFFFF"/>
-        <path d="M152 54 H174 L188 72 H152 V54 Z" fill="#2B3EB4"/>
-        <!-- Chassis & Wheels -->
-        <rect x="14" y="96" width="186" height="8" rx="4" fill="#FFFFFF"/>
-        <circle cx="56" cy="108" r="16" fill="#2B3EB4" stroke="#FFFFFF" stroke-width="6"/>
-        <circle cx="168" cy="108" r="16" fill="#2B3EB4" stroke="#FFFFFF" stroke-width="6"/>
-      </svg>
-    </div>
-    <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing:0.5px; margin-top:8px;">End3End Ballymun</div>
+  <div id="appSplash" onclick="hideAppSplash()" style="display:none; position:fixed; inset:0; z-index:9999; background:#2B3EB4; align-items:center; justify-content:center; transition: opacity 0.35s ease;">
+    <video id="splashVideo" src="img/splash.mp4" muted playsinline preload="auto" style="width:240px; max-width:70vw; height:auto; border-radius:24px; pointer-events:none;"></video>
   </div>
   <script>
     (function () {
@@ -89,9 +59,16 @@
         splash.style.opacity = '0';
         setTimeout(() => splash.remove(), 350);
       };
-      setTimeout(window.hideAppSplash, 1600);
+      const vid = document.getElementById('splashVideo');
+      if (vid) {
+        vid.muted = true;
+        vid.onended = window.hideAppSplash;
+        vid.play().catch(() => {});
+      }
+      setTimeout(window.hideAppSplash, 2200);
     })();
   </script>
+
 
   <!-- Ultra-Compact Top Navigation -->
   <nav class="navbar navbar-dark navbar-sport shadow-sm py-2">
