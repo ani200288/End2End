@@ -1012,7 +1012,29 @@ async function promptInstallApp() {
   deferredInstallPrompt = null;
   document.getElementById('btnInstallApp')?.classList.add('d-none');
 }
-function testOpenCube(pkgName) {
-  window.location.href = `intent://#Intent;package=${pkgName};action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end`;
+async function copyAndOpenCube(code, event) {
+  if (event) event.stopPropagation();
+  const cleanCode = String(code || '').replace(/^#/, '').trim();
+  if (!cleanCode) return;
+
+  // 1. Copy the item code to the phone's clipboard
+  try {
+    await navigator.clipboard.writeText(cleanCode);
+  } catch (err) {
+    // Fallback copy for older mobile WebViews
+    const tmp = document.createElement('textarea');
+    tmp.value = cleanCode;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    tmp.remove();
+  }
+
+  // 2. Launch Cube in store directly on Android
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (isAndroid) {
+    window.location.href = 'intent://#Intent;package=com.oxylane.android.cubeinstore;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end';
+  }
 }
+
 
