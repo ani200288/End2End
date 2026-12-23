@@ -328,4 +328,33 @@ body {
   cursor: pointer;
   transition: transform 0.2s ease;
 }
+/* Mobile Compact Layout Polish */
+@media (max-width: 576px) {
+  .dec-hero-box {
+    height: 140px !important;
+    padding: 8px !important;
+  }
+
+  .dec-hero-img {
+    max-height: 115px !important;
+  }
+
+  .dec-body {
+    padding: 10px 12px !important;
+  }
+
+  .dec-title {
+    font-size: 0.9rem !important;
+    margin-bottom: 6px !important;
+  }
+
+  .dec-price {
+    font-size: 1.15rem !important;
+  }
+
+  .dec-pill {
+    font-size: 0.72rem !important;
+    padding: 2px 8px !important;
+  }
+}
 
