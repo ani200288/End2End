@@ -34,7 +34,6 @@
       background: #2B3EB4;
       color: #fff;
     }
-    /* Hide scrollbar on mobile swipeable sort pills */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -46,21 +45,23 @@
 </head>
 <body>
 
-  <!-- Top Navigation -->
-  <nav class="navbar navbar-dark navbar-sport shadow-sm mb-3 py-2">
+  <!-- Ultra-Compact Top Navigation -->
+  <nav class="navbar navbar-dark navbar-sport shadow-sm mb-2 py-2">
     <div class="container-fluid px-3 px-md-4 app-container">
-      <div class="d-flex align-items-center gap-2 gap-md-3">
-        <img src="img/favicon.jpeg" alt="Decathlon Logo" width="40" height="40" class="rounded-2 object-fit-cover flex-shrink-0" onerror="this.style.display='none'">
-        <div class="d-flex flex-column">
-          <span class="navbar-brand fw-bold mb-0 h1 tracking-tight">End3End</span>
-          <small id="summary" class="text-white-50">Connecting to database...</small>
+      <div class="d-flex align-items-center justify-content-between w-100 gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <img src="img/favicon.jpeg" alt="Decathlon Logo" width="32" height="32" class="rounded-2 object-fit-cover flex-shrink-0" onerror="this.style.display='none'">
+          <div class="min-w-0">
+            <div class="navbar-brand fw-bold mb-0 h6 tracking-tight text-truncate">End3End</div>
+            <small id="summary" class="text-white-50 d-block text-truncate" style="font-size: 11px;">Connecting...</small>
+          </div>
         </div>
-      </div>
-      <div class="d-flex flex-wrap gap-1 gap-sm-2 mt-2 mt-sm-0 align-items-center">
-        <button type="button" class="btn btn-nav-refresh btn-sm fw-bold shadow-sm text-nowrap px-2 px-sm-3" onclick="loadTrucks()">Refresh</button>
-        <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none text-nowrap px-2 px-sm-3" onclick="deleteSelectedTruck()">Delete Truck</button>
-        <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none text-nowrap px-2 px-sm-3" onclick="clearAllDatabase()">Clear All</button>
-        <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold text-nowrap px-2 px-sm-3" onclick="handleAdminAuthClick()">Admin</button>
+        <div class="d-flex gap-1 align-items-center flex-shrink-0">
+          <button type="button" class="btn btn-nav-refresh btn-sm fw-bold px-2 py-1" style="font-size: 12px;" onclick="loadTrucks()">Refresh</button>
+          <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none px-2 py-1" style="font-size: 12px;" onclick="deleteSelectedTruck()">Del</button>
+          <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none px-2 py-1" style="font-size: 12px;" onclick="clearAllDatabase()">Clear</button>
+          <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold px-2 py-1" style="font-size: 12px;" onclick="handleAdminAuthClick()">Admin</button>
+        </div>
       </div>
     </div>
   </nav>
@@ -69,7 +70,7 @@
   <main class="container-fluid px-3 px-md-4 app-container">
 
     <!-- Compact 3-Column View Mode Switcher Tabs -->
-    <div class="row g-1 g-md-2 mb-3" id="viewTabs">
+    <div class="row g-1 g-md-2 mb-2" id="viewTabs">
       <div class="col-4">
         <button type="button" class="nav-link active w-100 text-center fw-bold rounded-pill py-2 px-2 small text-truncate" onclick="switchView('truck', this)">
           Truck Stock
@@ -87,118 +88,135 @@
       </div>
     </div>
 
-    <!-- KPI Summary Cards (Truck Stock Finder) -->
-    <section aria-label="Stock Overview" class="row g-2 g-md-3 mb-3">
+    <!-- Compact KPI Strip (Truck Stock Finder) -->
+    <section aria-label="Stock Overview" class="row g-2 mb-2">
       <div class="col-4">
-        <div class="card kpi-card h-100 p-2 p-md-3 border-start border-decathlon border-4 justify-content-between">
-          <div class="text-muted fw-semibold" style="font-size: 11px;">Items Shown</div>
-          <div id="kpiTotal" class="fs-5 fs-md-4 fw-bold text-decathlon">0</div>
+        <div class="card kpi-card px-2 py-1 border-start border-decathlon border-4">
+          <div class="text-muted fw-semibold" style="font-size: 10px;">Showing</div>
+          <div id="kpiTotal" class="fs-6 fw-bold text-decathlon">0</div>
         </div>
       </div>
       <div class="col-4">
-        <div class="card kpi-card h-100 p-2 p-md-3 border-start border-danger border-4 justify-content-between">
-          <div class="text-danger fw-semibold" style="font-size: 11px;">0 in CubeInStore</div>
-          <div id="kpiZero" class="fs-5 fs-md-4 fw-bold text-danger">0</div>
+        <div class="card kpi-card px-2 py-1 border-start border-danger border-4">
+          <div class="text-danger fw-semibold" style="font-size: 10px;">0 CubeInStore</div>
+          <div id="kpiZero" class="fs-6 fw-bold text-danger">0</div>
         </div>
       </div>
       <div class="col-4">
-        <div class="card kpi-card h-100 p-2 p-md-3 border-start border-dark border-4 justify-content-between">
-          <div class="text-muted fw-semibold" style="font-size: 11px;">Qty In Truck</div>
-          <div id="kpiExpected" class="fs-5 fs-md-4 fw-bold text-dark">0</div>
+        <div class="card kpi-card px-2 py-1 border-start border-dark border-4">
+          <div class="text-muted fw-semibold" style="font-size: 10px;">In Truck</div>
+          <div id="kpiExpected" class="fs-6 fw-bold text-dark">0</div>
         </div>
       </div>
     </section>
 
-    <!-- Search, Filter & Sort Controls (Truck Stock Finder) -->
-    <section aria-label="Filters and Sorting" class="card filter-card p-3 mb-4">
-      <div class="row g-2 align-items-center">
-        <div class="col-12 col-md-3">
-          <select id="truckSelect" class="form-select fw-semibold" aria-label="Select Truck" onchange="onTruckChange()">
-            <option value="">Loading trucks...</option>
-          </select>
-        </div>
-        <div class="col-12 col-md-3">
-          <select id="deptSelect" class="form-select fw-semibold" aria-label="Select Department" onchange="onDeptChange()">
-            <option value="">All Departments</option>
-          </select>
-        </div>
-        <div class="col-12 col-md-3">
-          <input id="q" type="search" class="form-control" aria-label="Search products" placeholder="Search code, product, family..." oninput="applyFilters()">
-        </div>
-        <div class="col-12 col-md-3">
-          <select id="famFilter" class="form-select fw-medium" aria-label="Select Family" onchange="applyFilters()">
-            <option value="">All Families</option>
-          </select>
-        </div>
+    <!-- Always-Visible Search + Collapsible Filter Drawer (Truck Stock Finder) -->
+    <section aria-label="Filters and Sorting" class="mb-3">
+      <div class="d-flex gap-2 align-items-center mb-2">
+        <input id="q" type="search" class="form-control form-control-sm rounded-pill px-3 shadow-sm" aria-label="Search products" placeholder="Search code, product, family..." oninput="applyFilters()">
+        <button id="btnToggleTruckFilters" type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold text-nowrap px-3 shadow-sm flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#truckFilterDrawer" aria-expanded="false">
+          Filters
+        </button>
+      </div>
 
-        <div class="col-6 col-md-2">
-          <div class="input-group input-group-sm">
-            <span class="input-group-text">€</span>
-            <input id="minP" type="number" step="0.01" class="form-control" aria-label="Minimum Price" placeholder="Min Price" oninput="applyFilters()">
-          </div>
-        </div>
-        <div class="col-6 col-md-2">
-          <div class="input-group input-group-sm">
-            <span class="input-group-text">€</span>
-            <input id="maxP" type="number" step="0.01" class="form-control" aria-label="Maximum Price" placeholder="Max Price" oninput="applyFilters()">
-          </div>
-        </div>
+      <div class="collapse" id="truckFilterDrawer">
+        <div class="card filter-card p-3 shadow-sm">
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-4">
+              <select id="truckSelect" class="form-select form-select-sm fw-semibold" aria-label="Select Truck" onchange="onTruckChange()">
+                <option value="">Loading trucks...</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <select id="deptSelect" class="form-select form-select-sm fw-semibold" aria-label="Select Department" onchange="onDeptChange()">
+                <option value="">All Departments</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <select id="famFilter" class="form-select form-select-sm fw-medium" aria-label="Select Family" onchange="applyFilters()">
+                <option value="">All Families</option>
+              </select>
+            </div>
 
-        <div class="col-12 col-md-8 d-flex flex-nowrap flex-md-wrap overflow-x-auto no-scrollbar gap-2 justify-content-md-end mt-2 mt-md-0 pb-1">
-          <button id="btnZero" type="button" class="btn btn-outline-danger btn-pill text-nowrap flex-shrink-0" onclick="toggleZero()">Out Of Stock Items Only (0)</button>
-          <button type="button" class="btn btn-sort btn-pill active-sort text-nowrap flex-shrink-0" onclick="sortBy('sort_stock', true, this)">Stock: Low to High</button>
-          <button type="button" class="btn btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortBy('price_num', false, this)">Price: High to Low</button>
-          <button type="button" class="btn btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortBy('price_num', true, this)">Price: Low to High</button>
+            <div class="col-6 col-md-2">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">€</span>
+                <input id="minP" type="number" step="0.01" class="form-control" aria-label="Minimum Price" placeholder="Min" oninput="applyFilters()">
+              </div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">€</span>
+                <input id="maxP" type="number" step="0.01" class="form-control" aria-label="Maximum Price" placeholder="Max" oninput="applyFilters()">
+              </div>
+            </div>
+
+            <div class="col-12 col-md-8 d-flex flex-nowrap flex-md-wrap overflow-x-auto no-scrollbar gap-2 justify-content-md-end mt-2 mt-md-0 pb-1">
+              <button id="btnZero" type="button" class="btn btn-outline-danger btn-pill text-nowrap flex-shrink-0" onclick="toggleZero()">0 Stock Only (0)</button>
+              <button type="button" class="btn btn-sort btn-pill active-sort text-nowrap flex-shrink-0" onclick="sortBy('sort_stock', true, this)">Stock: Low to High</button>
+              <button type="button" class="btn btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortBy('price_num', false, this)">Price: High to Low</button>
+              <button type="button" class="btn btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortBy('price_num', true, this)">Price: Low to High</button>
+              <button type="button" class="btn btn-outline-secondary btn-pill text-nowrap flex-shrink-0" onclick="resetTruckFilters()">Reset</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Product Grid (Truck Stock Finder) -->
     <section aria-label="Product Results">
-      <div id="tb" class="row g-3 g-md-4 mb-5"></div>
+      <div id="tb" class="row g-2 g-md-4 mb-5"></div>
     </section>
 
     <!-- Sales Velocity & Stockout Forecast Tab -->
     <section id="salesSection" class="d-none mb-5" aria-label="Sales Velocity and Forecast">
-      <div id="salesSummary" class="row g-2 g-md-3 mb-3"></div>
+      <div id="salesSummary" class="row g-2 mb-2"></div>
 
-      <!-- Sales Filter & Sort Bar -->
-      <div class="card filter-card p-3 mb-4">
-        <div class="row g-2 align-items-center">
-          <div class="col-12 col-md-3">
-            <select id="salesDeptSelect" class="form-select fw-semibold" aria-label="Filter Forecast by Department" onchange="applySalesFilters()">
-              <option value="">All Departments</option>
-            </select>
-          </div>
-          <div class="col-12 col-md-3">
-            <input id="salesSearch" type="search" class="form-control" aria-label="Search forecast items" placeholder="Search code, product, family..." oninput="applySalesFilters()">
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="input-group input-group-sm">
-              <span class="input-group-text">From</span>
-              <input id="salesFromDate" type="text" class="form-control bg-white" placeholder="Start date" aria-label="From Date" onchange="onSalesDateChange()">
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="input-group input-group-sm">
-              <span class="input-group-text">To</span>
-              <input id="salesToDate" type="text" class="form-control bg-white" placeholder="End date" aria-label="To Date" onchange="onSalesDateChange()">
-            </div>
-          </div>
+      <!-- Always-Visible Search + Collapsible Filter Drawer (Forecast) -->
+      <div class="mb-3">
+        <div class="d-flex gap-2 align-items-center mb-2">
+          <input id="salesSearch" type="search" class="form-control form-control-sm rounded-pill px-3 shadow-sm" aria-label="Search forecast items" placeholder="Search code, product, family..." oninput="applySalesFilters()">
+          <button id="btnToggleSalesFilters" type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold text-nowrap px-3 shadow-sm flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#salesFilterDrawer" aria-expanded="false">
+            Filters
+          </button>
+        </div>
 
-          <div class="col-12 d-flex flex-nowrap flex-md-wrap overflow-x-auto no-scrollbar gap-2 justify-content-md-end mt-2 pb-1">
-            <button type="button" class="btn btn-outline-secondary btn-pill text-nowrap flex-shrink-0" onclick="resetSalesDates()">All Dates</button>
-            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill text-nowrap flex-shrink-0" onclick="toggleUrgent()">Risk &lt;= 5d (0)</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill active-sort text-nowrap flex-shrink-0" onclick="sortSalesBy('daysLeft', true, this)">Stockout: Soonest</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High to Low</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High to Low</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High to Low</button>
-            <button type="button" class="btn btn-outline-secondary btn-pill admin-only d-none text-nowrap flex-shrink-0" onclick="clearForecastData()">Clear Forecast Data</button>
+        <div class="collapse" id="salesFilterDrawer">
+          <div class="card filter-card p-3 shadow-sm">
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-md-4">
+                <select id="salesDeptSelect" class="form-select form-select-sm fw-semibold" aria-label="Filter Forecast by Department" onchange="applySalesFilters()">
+                  <option value="">All Departments</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">From</span>
+                  <input id="salesFromDate" type="text" class="form-control bg-white" placeholder="Start date" aria-label="From Date" onchange="onSalesDateChange()">
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">To</span>
+                  <input id="salesToDate" type="text" class="form-control bg-white" placeholder="End date" aria-label="To Date" onchange="onSalesDateChange()">
+                </div>
+              </div>
+
+              <div class="col-12 d-flex flex-nowrap flex-md-wrap overflow-x-auto no-scrollbar gap-2 justify-content-md-end mt-2 pb-1">
+                <button type="button" class="btn btn-outline-secondary btn-pill text-nowrap flex-shrink-0" onclick="resetSalesDates()">All Dates</button>
+                <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill text-nowrap flex-shrink-0" onclick="toggleUrgent()">Risk &lt;= 5d (0)</button>
+                <button type="button" class="btn btn-sales-sort btn-sort btn-pill active-sort text-nowrap flex-shrink-0" onclick="sortSalesBy('daysLeft', true, this)">Stockout: Soonest</button>
+                <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High to Low</button>
+                <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High to Low</button>
+                <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High to Low</button>
+                <button type="button" class="btn btn-outline-secondary btn-pill admin-only d-none text-nowrap flex-shrink-0" onclick="clearForecastData()">Clear Forecast Data</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div id="salesGrid" class="row g-3 g-md-4"></div>
+      <div id="salesGrid" class="row g-2 g-md-4"></div>
     </section>
 
     <!-- Dedicated Analytics Tab -->
@@ -340,12 +358,11 @@
 
   <script src="js/bootstrap.bundle.min.js"></script>
   <script src="js/chart.umd.min.js"></script>
-  <script src="js/script.js?v=8"></script>
+  <script src="js/script.js?v=9"></script>
   <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
   </script>
-
 </body>
 </html>
