@@ -4,6 +4,11 @@
   --decathlon-tint: #EEF0FC;
 }
 
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   background-color: #F4F5FA;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -153,8 +158,8 @@ body {
 }
 
 .dec-card-zero {
-  border: 1.5px solid #fca5a5;
-  background: #fffcfc;
+  border: 1.5px solid #f87171;
+  background: #ffffff;
 }
 
 /* Large Hero Image Container */
@@ -172,11 +177,11 @@ body {
   overflow: hidden;
 }
 
-/* Forces small thumbnails to scale up cleanly inside the hero box */
 .dec-hero-img {
   width: 135px;
   height: 135px;
   object-fit: contain;
+  mix-blend-mode: multiply;
   cursor: pointer;
   transition: transform 0.2s ease;
 }
@@ -292,6 +297,7 @@ body {
   background: #dc2626;
   display: inline-block;
 }
+
 /* Layout & Modal Utilities */
 .app-container {
   max-width: 1380px;
@@ -302,11 +308,6 @@ body {
   object-fit: contain;
 }
 
-
-.dec-card-zero {
-  border: 1.5px solid #f87171;
-  background: #ffffff;
-}
 #viewTabs .nav-link {
   color: #374151;
   background-color: #ffffff;
@@ -320,14 +321,7 @@ body {
   color: #ffffff;
   box-shadow: 0 2px 6px rgba(54, 67, 186, 0.25);
 }
-.dec-hero-img {
-  width: 135px;
-  height: 135px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
+
 /* Mobile Compact Layout Polish */
 @media (max-width: 576px) {
   .dec-hero-box {
@@ -357,18 +351,18 @@ body {
     padding: 2px 8px !important;
   }
 }
+
 /* ==========================================
    INSTALLED MOBILE APP MODE (PWA STANDALONE)
    ========================================== */
 @media all and (display-mode: standalone) {
   body {
-    padding-bottom: 76px !important; /* Space for fixed bottom tab bar */
-    overscroll-behavior-y: none;      /* Prevents rubber-band bounce */
+    padding-bottom: 76px !important;
+    overscroll-behavior-y: none;
     -webkit-user-select: none;
     user-select: none;
   }
 
-  /* Respect iPhone/Android status bar notch */
   .navbar-sport {
     padding-top: max(10px, env(safe-area-inset-top)) !important;
     position: sticky;
@@ -376,16 +370,17 @@ body {
     z-index: 1030;
   }
 
-  /* Transform top tab switcher into a fixed bottom native tab bar */
+  /* Reset Bootstrap .row negative margins so fixed bar never overflows 100vw */
   #viewTabs {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
+    width: 100%;
+    margin: 0 !important;
     z-index: 1040;
     background: #ffffff;
-    margin: 0 !important;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) 12px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 10px;
     border-top: 1px solid #e2e8f0;
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
   }
@@ -407,39 +402,35 @@ body {
 
   #tb .dec-hero-box,
   #salesGrid .dec-hero-box {
-    width: 88px !important;
-    min-width: 88px !important;
-    height: 88px !important;
+    width: 84px !important;
+    min-width: 84px !important;
+    height: 84px !important;
     border-radius: 10px;
     padding: 4px !important;
+    margin-bottom: 0 !important;
   }
 
   #tb .dec-hero-img,
   #salesGrid .dec-hero-img {
-    max-height: 76px !important;
+    max-height: 74px !important;
   }
 
+  /* Hide overlapping badges on tiny app thumbnails */
   #tb .dec-dept-badge,
-  #salesGrid .dec-dept-badge {
-    display: none; /* Keeps compact app rows clean */
-  }
-
+  #salesGrid .dec-dept-badge,
   #tb .dec-code-tag,
   #salesGrid .dec-code-tag {
-    font-size: 9px !important;
-    padding: 1px 5px !important;
+    display: none !important;
   }
 
   #tb .dec-body,
   #salesGrid .dec-body {
     flex: 1;
-    padding: 2px 4px 2px 12px !important;
+    padding: 2px 4px 2px 10px !important;
     min-width: 0;
   }
 
-  /* Hide web-only install banner inside the app */
   #pwaInstallBanner {
     display: none !important;
   }
 }
-
