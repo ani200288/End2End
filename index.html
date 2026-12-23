@@ -132,13 +132,10 @@
     <small id="summary" class="text-muted fw-semibold d-block text-truncate" style="font-size: 12px;">Connecting...</small>
   </div>
 
-  <!-- Temporary CubeInStore Package Tester (From Stack Trace) -->
-  <div class="container-fluid px-3 app-container mb-2 d-flex flex-wrap gap-1">
-    <button type="button" class="btn btn-outline-dark btn-sm" style="font-size:11px;" onclick="testOpenCube('com.decathlon.android.business')">Test A</button>
-    <button type="button" class="btn btn-outline-dark btn-sm" style="font-size:11px;" onclick="testOpenCube('com.decathlon.android.instore')">Test B</button>
-    <button type="button" class="btn btn-outline-dark btn-sm" style="font-size:11px;" onclick="testOpenCube('com.decathlon.android.cubeinstore')">Test C</button>
-    <button type="button" class="btn btn-outline-dark btn-sm" style="font-size:11px;" onclick="testOpenCube('com.decathlon.instore.android')">Test D</button>
-  </div>
+ <button type="button" class="btn btn-sm rounded-pill fw-bold px-2 py-0" style="background:#EEF0FC; color:#2B3EB4; font-size:11px;" onclick="copyAndOpenCube('${item.code}', event)">
+  Copy &amp; Cube ↗
+ </button>
+
 
   <!-- Main Content -->
   <main class="container-fluid px-3 px-md-4 app-container">
