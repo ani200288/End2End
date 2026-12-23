@@ -140,13 +140,15 @@ function getDeptStyle(dept) {
   return `background-color:${palette.bg}; color:${palette.text};`;
 }
 
-function openImgModal(src, code, product, crumbs) {
+function openImgModal(src, code, product, crumbs, event) {
+  if (event) event.stopPropagation();
   if (!src) return;
   document.getElementById('modalImg').src = src;
   document.getElementById('modalTitle').textContent = `${code} — ${product}`;
   document.getElementById('modalCrumbs').textContent = crumbs;
   new bootstrap.Modal(document.getElementById('imgModal')).show();
 }
+
 
 async function switchView(view, btnEl) {
   activeView = view;
