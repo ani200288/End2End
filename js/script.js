@@ -1033,7 +1033,7 @@ async function copyAndOpenCube(code, event) {
   // 2. Launch Cube in store directly on Android
   const isAndroid = /Android/i.test(navigator.userAgent);
   if (isAndroid) {
-    window.location.href = 'intent://#Intent;package=com.oxylane.android.cubeinstore;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end';
+    window.location.href = 'intent://open#Intent;package=com.oxylane.android.cubeinstore;action=android.intent.action.VIEW;end';
   }
 }
 
