@@ -1082,12 +1082,12 @@ const TUTORIAL_STEPS = [
   {
     title: '6. Check Stockout Forecast',
     gif: 'img/tut-6-forecast.gif',
-    desc: 'Open the Forecast tab and tap "Risk <= 5d" to catch fast-selling items before they hit zero.'
+    desc: 'Open the Forecast tab and tap "Risk <= 5d" to catch hot selling items before they run out of stock.'
   },
   {
     title: '7. Install on Home Screen',
     gif: 'img/tut-7-install.gif',
-    desc: 'In Chrome, tap ⋮ → "Add to Home screen" for full-screen mode and the animated truck splash.'
+    desc: 'In Chrome, tap ⋮ → "Add to Home screen" for full-screen mode and ease of access.'
   }
 ];
 
