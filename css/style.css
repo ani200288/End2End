@@ -373,8 +373,8 @@ body {
     bottom: 0;
     left: 0;
     right: 0;
-    width: 100%;
-    margin: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
     z-index: 1040;
     background: #ffffff;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 10px;
