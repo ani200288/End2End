@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>End3End Ballymun</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <link rel="icon" type="image/jpeg" href="img/favicon.jpeg">
   <link rel="apple-touch-icon" href="img/favicon.jpeg">
   <link rel="manifest" href="manifest.json">
@@ -46,8 +46,38 @@
 <body>
 
   <!-- Installed App Animated Splash Screen -->
-  <div id="appSplash" onclick="hideAppSplash()" style="display:none; position:fixed; inset:0; z-index:9999; background:#2B3EB4; align-items:center; justify-content:center; transition: opacity 0.35s ease;">
-    <video id="splashVideo" src="img/splash.mp4" autoplay muted playsinline style="width:260px; max-width:75vw; height:auto; border-radius:24px;"></video>
+  <div id="appSplash" onclick="hideAppSplash()" style="display:none; position:fixed; inset:0; z-index:9999; background:#2B3EB4; flex-direction:column; align-items:center; justify-content:center; transition: opacity 0.35s ease;">
+    <style>
+      @keyframes truckDriveIn {
+        0% { transform: translateX(-65px); opacity: 0; }
+        35% { transform: translateX(6px); opacity: 1; }
+        55% { transform: translateX(0); }
+        100% { transform: translateX(0); }
+      }
+      @keyframes truckBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-3px); }
+      }
+      .splash-truck-wrap { animation: truckDriveIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .splash-truck-body { animation: truckBounce 0.45s ease-in-out infinite; }
+    </style>
+    <div class="splash-truck-wrap">
+      <svg class="splash-truck-body" width="180" height="120" viewBox="0 0 220 140" fill="none" xmlns="http://w3.org">
+        <!-- Cargo Box -->
+        <rect x="16" y="24" width="124" height="76" rx="10" fill="#FFFFFF"/>
+        <!-- Decathlon Sail Arc + Text -->
+        <path d="M54 58 C64 42, 92 42, 102 58" stroke="#2B3EB4" stroke-width="5" stroke-linecap="round"/>
+        <text x="78" y="80" text-anchor="middle" fill="#2B3EB4" font-family="system-ui, sans-serif" font-weight="900" font-size="16" letter-spacing="0.5">DECATHLON</text>
+        <!-- Cab -->
+        <path d="M144 46 H178 L198 72 V100 H144 V46 Z" fill="#FFFFFF"/>
+        <path d="M152 54 H174 L188 72 H152 V54 Z" fill="#2B3EB4"/>
+        <!-- Chassis & Wheels -->
+        <rect x="14" y="96" width="186" height="8" rx="4" fill="#FFFFFF"/>
+        <circle cx="56" cy="108" r="16" fill="#2B3EB4" stroke="#FFFFFF" stroke-width="6"/>
+        <circle cx="168" cy="108" r="16" fill="#2B3EB4" stroke="#FFFFFF" stroke-width="6"/>
+      </svg>
+    </div>
+    <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing:0.5px; margin-top:8px;">End3End Ballymun</div>
   </div>
   <script>
     (function () {
@@ -59,32 +89,30 @@
         splash.style.opacity = '0';
         setTimeout(() => splash.remove(), 350);
       };
-      const vid = document.getElementById('splashVideo');
-      if (vid) vid.onended = window.hideAppSplash;
-      setTimeout(window.hideAppSplash, 2200);
+      setTimeout(window.hideAppSplash, 1600);
     })();
   </script>
 
   <!-- Ultra-Compact Top Navigation -->
-  <nav class="navbar navbar-dark navbar-sport shadow-sm mb-2 py-2">
-    <div class="container-fluid px-3 px-md-4 app-container">
-      <div class="d-flex align-items-center justify-content-between w-100 gap-2">
-        <div class="d-flex align-items-center gap-2 min-w-0">
-          <img src="img/favicon.jpeg" alt="Decathlon Logo" width="32" height="32" class="rounded-2 object-fit-cover flex-shrink-0" onerror="this.style.display='none'">
-          <div class="min-w-0">
-            <div class="navbar-brand fw-bold mb-0 h6 tracking-tight text-truncate">End3End</div>
-            <small id="summary" class="text-white-50 d-block text-truncate" style="font-size: 11px;">Connecting...</small>
-          </div>
-        </div>
-        <div class="d-flex gap-1 align-items-center flex-shrink-0">
-          <button type="button" class="btn btn-nav-refresh btn-sm fw-bold px-2 py-1" style="font-size: 12px;" onclick="loadTrucks()">Refresh</button>
-          <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none px-2 py-1" style="font-size: 12px;" onclick="deleteSelectedTruck()">Del</button>
-          <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none px-2 py-1" style="font-size: 12px;" onclick="clearAllDatabase()">Clear</button>
-          <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold px-2 py-1" style="font-size: 12px;" onclick="handleAdminAuthClick()">Admin</button>
-        </div>
+  <nav class="navbar navbar-dark navbar-sport shadow-sm py-2">
+    <div class="container-fluid px-3 app-container d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+        <img src="img/favicon.jpeg" alt="Decathlon Logo" width="30" height="30" class="rounded-2 object-fit-cover flex-shrink-0" onerror="this.style.display='none'">
+        <span class="navbar-brand fw-bold mb-0 h6 tracking-tight text-truncate">End3End</span>
+      </div>
+      <div class="d-flex gap-1 align-items-center flex-shrink-0">
+        <button type="button" class="btn btn-nav-refresh btn-sm fw-bold px-2 py-1" style="font-size: 12px;" onclick="loadTrucks()">Refresh</button>
+        <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none px-2 py-1" style="font-size: 12px;" onclick="deleteSelectedTruck()">Del</button>
+        <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none px-2 py-1" style="font-size: 12px;" onclick="clearAllDatabase()">Clear</button>
+        <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold px-2 py-1" style="font-size: 12px;" onclick="handleAdminAuthClick()">Admin</button>
       </div>
     </div>
   </nav>
+
+  <!-- Truck & Item Count Sub-Bar -->
+  <div class="container-fluid px-3 app-container mt-2 mb-2">
+    <small id="summary" class="text-muted fw-semibold d-block text-truncate" style="font-size: 12px;">Connecting...</small>
+  </div>
 
   <!-- Main Content -->
   <main class="container-fluid px-3 px-md-4 app-container">
