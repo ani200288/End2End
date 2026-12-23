@@ -1159,24 +1159,32 @@ function handleScannedCode(rawValue) {
   const cleaned = String(rawValue || '').trim();
   if (!cleaned) return;
 
-  // Extract 7-digit Decathlon item code if embedded in a longer barcode/URL, otherwise use full scanned code
+  // Handle 8-digit leading-zero barcodes (e.g. "01234567" -> "1234567") or 7-digit codes
+  let searchVal = cleaned;
+  const eightWithZero = cleaned.match(/^0(\d{7})$/);
   const sevenDigitMatch = cleaned.match(/\b\d{7}\b/);
-  const searchVal = sevenDigitMatch ? sevenDigitMatch[0] : cleaned;
+
+  if (eightWithZero) {
+    searchVal = eightWithZero[1];
+  } else if (sevenDigitMatch) {
+    searchVal = sevenDigitMatch[0];
+  } else if (/^0+\d{7}$/.test(cleaned)) {
+    searchVal = cleaned.slice(-7);
+  }
 
   stopBarcodeScanner();
   bootstrap.Modal.getInstance(document.getElementById('scannerModal'))?.hide();
 
-  // Populate search box and filter immediately
   const searchInput = document.getElementById('q');
   if (searchInput) {
     searchInput.value = searchVal;
     applyFilters();
   }
 
-  // Vibrate & copy code automatically for instant CubeInStore paste
   if (navigator.vibrate) navigator.vibrate(80);
   copyItemCode(searchVal);
 }
+
 
 async function openBarcodeScanner() {
   const modalEl = document.getElementById('scannerModal');
