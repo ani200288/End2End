@@ -678,6 +678,16 @@ function applySalesFilters() {
   const dept = document.getElementById('salesDeptSelect').value;
   const q = document.getElementById('salesSearch').value.toLowerCase().trim();
 
+  const hasFrom = Boolean(document.getElementById('salesFromDate')?.value);
+  const hasTo = Boolean(document.getElementById('salesToDate')?.value);
+  const activeSalesFilters = [dept, onlyUrgent, hasFrom, hasTo].filter(Boolean).length;
+  const salesFilterBtn = document.getElementById('btnToggleSalesFilters');
+  if (salesFilterBtn) {
+    salesFilterBtn.textContent = activeSalesFilters ? `Filters (${activeSalesFilters})` : 'Filters';
+    salesFilterBtn.classList.toggle('btn-primary', activeSalesFilters > 0);
+    salesFilterBtn.classList.toggle('btn-outline-primary', activeSalesFilters === 0);
+  }
+
   const deptScoped = dept ? allForecasts.filter(f => f.department === dept) : allForecasts;
   const urgentInScope = deptScoped.filter(f => f.daysLeft <= 5).length;
   document.getElementById('btnUrgent').textContent = `Risk <= 5d (${urgentInScope})`;
