@@ -1155,11 +1155,10 @@ if (!localStorage.getItem('end3end_tutorial_seen')) {
 let scannerStream = null;
 let scannerLoopId = null;
 
-function handleScannedCode(rawValue) {
+async function handleScannedCode(rawValue) {
   const cleaned = String(rawValue || '').trim();
   if (!cleaned) return;
 
-  // Handle 8-digit leading-zero barcodes (e.g. "01234567" -> "1234567") or 7-digit codes
   let searchVal = cleaned;
   const eightWithZero = cleaned.match(/^0(\d{7})$/);
   const sevenDigitMatch = cleaned.match(/\b\d{7}\b/);
@@ -1170,6 +1169,26 @@ function handleScannedCode(rawValue) {
     searchVal = sevenDigitMatch[0];
   } else if (/^0+\d{7}$/.test(cleaned)) {
     searchVal = cleaned.slice(-7);
+  } else if (/^\d{12,13}$/.test(cleaned)) {
+    // 13-digit EAN scanned: check if any item in current truck already has it, otherwise look up product title via public barcode API
+    const statusEl = document.getElementById('scannerStatus');
+    if (statusEl) statusEl.textContent = `Looking up EAN ${cleaned}...`;
+
+    try {
+      const res = await fetch(`https://openfoodfacts.org{cleaned}.json`);
+      const data = await res.json();
+      const apiName = data?.product?.product_name || '';
+      if (apiName) {
+        // Match first 2 meaningful words against current truck items
+        const words = apiName.toLowerCase().split(/\s+/).filter(w => w.length > 2).slice(0, 2);
+        const matched = currentItems.find(item =>
+          words.every(w => `${item.product} ${item.family}`.toLowerCase().includes(w))
+        );
+        if (matched) searchVal = String(matched.code);
+      }
+    } catch (e) {
+      console.warn('EAN lookup fallback:', e);
+    }
   }
 
   stopBarcodeScanner();
@@ -1184,6 +1203,7 @@ function handleScannedCode(rawValue) {
   if (navigator.vibrate) navigator.vibrate(80);
   copyItemCode(searchVal);
 }
+
 
 
 async function openBarcodeScanner() {
