@@ -409,14 +409,34 @@ function applyFilters() {
 // ==========================================
 // SALES VELOCITY & STOCKOUT FORECAST ENGINE
 // ==========================================
+async function resetSalesDates() {
+  const fromEl = document.getElementById('salesFromDate');
+  const toEl = document.getElementById('salesToDate');
+  if (fromEl) fromEl.value = '';
+  if (toEl) toEl.value = '';
+  await loadSalesForecast();
+}
+
 async function loadSalesForecast() {
   const grid = document.getElementById('salesGrid');
   if (grid) grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Analyzing historical truck trends...</div>';
 
   try {
-    const allRows = await sbFetchAll(
-      'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&exclude_from_forecast=eq.false&order=created_at.asc'
-    );
+    const fromVal = document.getElementById('salesFromDate')?.value || '';
+    const toVal = document.getElementById('salesToDate')?.value || '';
+
+    let queryPath = 'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&exclude_from_forecast=eq.false&order=created_at.asc';
+
+    if (fromVal) {
+      const startIso = new Date(`${fromVal}T00:00:00`).toISOString();
+      queryPath += `&created_at=gte.${encodeURIComponent(startIso)}`;
+    }
+    if (toVal) {
+      const endIso = new Date(`${toVal}T23:59:59.999`).toISOString();
+      queryPath += `&created_at=lte.${encodeURIComponent(endIso)}`;
+    }
+
+    const allRows = await sbFetchAll(queryPath);
 
     const byCode = new Map();
     for (const r of allRows) {
@@ -511,6 +531,7 @@ async function loadSalesForecast() {
     if (grid) grid.innerHTML = '<div class="col-12 text-center py-5 text-danger">Failed to load sales forecast data.</div>';
   }
 }
+
 
 function toggleUrgent() {
   onlyUrgent = !onlyUrgent;
