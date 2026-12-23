@@ -1012,16 +1012,14 @@ async function promptInstallApp() {
   deferredInstallPrompt = null;
   document.getElementById('btnInstallApp')?.classList.add('d-none');
 }
-async function copyAndOpenCube(code, event) {
+async function copyItemCode(code, event) {
   if (event) event.stopPropagation();
   const cleanCode = String(code || '').replace(/^#/, '').trim();
   if (!cleanCode) return;
 
-  // 1. Copy the item code to the phone's clipboard
   try {
     await navigator.clipboard.writeText(cleanCode);
   } catch (err) {
-    // Fallback copy for older mobile WebViews
     const tmp = document.createElement('textarea');
     tmp.value = cleanCode;
     document.body.appendChild(tmp);
@@ -1030,11 +1028,20 @@ async function copyAndOpenCube(code, event) {
     tmp.remove();
   }
 
-  // 2. Launch Cube in store directly on Android
-  const isAndroid = /Android/i.test(navigator.userAgent);
-  if (isAndroid) {
-    window.location.href = 'intent://open#Intent;package=com.oxylane.android.cubeinstore;action=android.intent.action.VIEW;end';
+  // Show sleek floating confirmation toast
+  let toast = document.getElementById('copyToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'copyToast';
+    toast.style.cssText = 'position:fixed; bottom:84px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; z-index:9999; box-shadow:0 6px 20px rgba(0,0,0,0.25); transition:opacity 0.25s ease; white-space:nowrap;';
+    document.body.appendChild(toast);
   }
+  toast.textContent = `Copied #${cleanCode} — paste in Cube`;
+  toast.style.opacity = '1';
+  clearTimeout(window._copyToastTimer);
+  window._copyToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
+}
+
 }
 
 
