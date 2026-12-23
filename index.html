@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RFID Truck &amp; Department Stock Finder</title>
+  <title>End3End Ballymun</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
   <link rel="stylesheet" href="https://jsdelivr.net">
   <link rel="stylesheet" href="css/style.css">
@@ -37,7 +37,7 @@
   <nav class="navbar navbar-dark navbar-sport shadow-sm mb-3 py-2">
     <div class="container-fluid px-3 px-md-4 app-container">
       <div class="d-flex flex-column">
-        <span class="navbar-brand fw-bold mb-0 h1 tracking-tight">DECATHLON • RFID Truck Finder</span>
+        <span class="navbar-brand fw-bold mb-0 h1 tracking-tight">Decathlon Ballymun • Incoming Trucks</span>
         <small id="summary" class="text-white-50">Connecting to database...</small>
       </div>
       <div class="d-flex gap-2 mt-2 mt-sm-0 align-items-center">
@@ -56,12 +56,12 @@
     <ul class="nav nav-pills mb-3 gap-2" id="viewTabs">
       <li class="nav-item">
         <button type="button" class="nav-link active fw-bold rounded-pill px-4" onclick="switchView('truck', this)">
-          Truck Stock Finder
+          Stock per Delivery Truck
         </button>
       </li>
       <li class="nav-item">
         <button type="button" class="nav-link fw-bold rounded-pill px-4" onclick="switchView('sales', this)">
-          Sales &amp; Stockout Forecast
+          Sales &amp; Stockout Forecast 
         </button>
       </li>
       <li class="nav-item">
@@ -75,19 +75,19 @@
     <section aria-label="Stock Overview" class="row g-2 g-md-3 mb-3">
       <div class="col-4">
         <div class="card kpi-card p-2 p-md-3 border-start border-decathlon border-4">
-          <div class="text-muted small fw-semibold">Showing Items</div>
+          <div class="text-muted small fw-semibold"># Of Products Shown</div>
           <div id="kpiTotal" class="fs-4 fw-bold text-decathlon">0</div>
         </div>
       </div>
       <div class="col-4">
         <div class="card kpi-card p-2 p-md-3 border-start border-danger border-4">
-          <div class="text-danger small fw-semibold">0 CubeInStore</div>
+          <div class="text-danger small fw-semibold">Products with 0 Stock in CubeInStore</div>
           <div id="kpiZero" class="fs-4 fw-bold text-danger">0</div>
         </div>
       </div>
       <div class="col-4">
         <div class="card kpi-card p-2 p-md-3 border-start border-dark border-4">
-          <div class="text-muted small fw-semibold">In Truck</div>
+          <div class="text-muted small fw-semibold">Quantity In Truck</div>
           <div id="kpiExpected" class="fs-4 fw-bold text-dark">0</div>
         </div>
       </div>
@@ -129,7 +129,7 @@
         </div>
 
         <div class="col-12 col-md-8 d-flex flex-wrap gap-2 justify-content-md-end mt-2 mt-md-0">
-          <button id="btnZero" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleZero()">0 Stock Only (0)</button>
+          <button id="btnZero" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleZero()">Out Of Stock Items Only (0)</button>
           <button type="button" class="btn btn-sort btn-pill active-sort" onclick="sortBy('sort_stock', true, this)">Stock: Low to High</button>
           <button type="button" class="btn btn-sort btn-pill" onclick="sortBy('price_num', false, this)">Price: High to Low</button>
           <button type="button" class="btn btn-sort btn-pill" onclick="sortBy('price_num', true, this)">Price: Low to High</button>
@@ -204,7 +204,7 @@
         <!-- Department Revenue Chart -->
         <div class="col-12 col-lg-8">
           <div class="card kpi-card p-3 h-100">
-            <h6 class="fw-bold text-decathlon mb-3">Estimated Revenue by Department</h6>
+            <h6 class="fw-bold text-decathlon mb-3">Estimated Revenue by Department from Deliveries</h6>
             <div style="position: relative; height: 280px; width: 100%;">
               <canvas id="deptRevenueChart"></canvas>
             </div>
@@ -225,7 +225,7 @@
         <div class="col-12">
           <div class="card kpi-card p-3">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h6 class="fw-bold text-decathlon mb-0">Top 10 Products by Estimated Revenue</h6>
+              <h6 class="fw-bold text-decathlon mb-0">Top 10 Products by Estimated Revenue from Deliveries</h6>
               <div class="d-flex gap-2 small">
                 <span class="badge bg-danger">&lt;= 5d Risk</span>
                 <span class="badge bg-warning text-dark">6-14d</span>
