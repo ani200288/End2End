@@ -341,5 +341,11 @@
   <script src="js/bootstrap.bundle.min.js"></script>
   <script src="js/chart.umd.min.js"></script>
   <script src="js/script.js?v=8"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+  </script>
+
 </body>
 </html>
