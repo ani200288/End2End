@@ -422,22 +422,27 @@
       </div>
     </div>
   </div>
-  <!-- Interactive Floor Guide / Tutorial Modal -->
+    <!-- Interactive 7-Step GIF Tutorial Modal -->
   <div class="modal fade" id="tutorialModal" tabindex="-1" aria-labelledby="tutorialTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
         <!-- Header -->
         <div class="modal-header text-white border-0 py-3 px-4" style="background: linear-gradient(135deg, #2B3EB4, #26308E);">
           <div>
-            <span class="badge bg-white text-decathlon fw-bold rounded-pill mb-1" id="tutStepBadge" style="font-size: 11px;">Step 1 of 4</span>
-            <h5 class="modal-title fw-bold mb-0" id="tutorialTitle">Truck Finder &amp; 0-Stock Alerts</h5>
+            <span class="badge bg-white text-decathlon fw-bold rounded-pill mb-1" id="tutStepBadge" style="font-size: 11px;">Step 1 of 7</span>
+            <h5 class="modal-title fw-bold mb-0" id="tutorialTitle">Pick Incoming Truck</h5>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
         <!-- Step Body -->
-        <div class="modal-body p-4">
-          <div id="tutStepContent"></div>
+        <div class="modal-body p-4 text-center">
+          <!-- GIF Preview Frame (auto-hides if GIF file not added yet) -->
+          <div id="tutGifWrap" class="mb-3 rounded-4 overflow-hidden border bg-light d-flex align-items-center justify-content-center" style="min-height: 180px; max-height: 280px;">
+            <img id="tutGifImg" src="" alt="Step demo" style="width: 100%; height: auto; max-height: 280px; object-fit: contain;" onerror="document.getElementById('tutGifWrap').classList.add('d-none')">
+          </div>
+
+          <p id="tutStepDesc" class="text-dark fw-medium mb-0" style="font-size: 15px; line-height: 1.5;"></p>
 
           <!-- Progress Dots -->
           <div class="d-flex justify-content-center gap-2 mt-4" id="tutDots"></div>
