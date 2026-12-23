@@ -1041,7 +1041,3 @@ async function copyItemCode(code, event) {
   clearTimeout(window._copyToastTimer);
   window._copyToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
 }
-
-}
-
-
