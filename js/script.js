@@ -1149,4 +1149,88 @@ if (!localStorage.getItem('end3end_tutorial_seen')) {
     localStorage.setItem('end3end_tutorial_seen', 'true');
   }, 1900);
 }
+// ==========================================
+// CAMERA BARCODE & ITEM CODE SCANNER
+// ==========================================
+let scannerStream = null;
+let scannerLoopId = null;
+
+function handleScannedCode(rawValue) {
+  const cleaned = String(rawValue || '').trim();
+  if (!cleaned) return;
+
+  // Extract 7-digit Decathlon item code if embedded in a longer barcode/URL, otherwise use full scanned code
+  const sevenDigitMatch = cleaned.match(/\b\d{7}\b/);
+  const searchVal = sevenDigitMatch ? sevenDigitMatch[0] : cleaned;
+
+  stopBarcodeScanner();
+  bootstrap.Modal.getInstance(document.getElementById('scannerModal'))?.hide();
+
+  // Populate search box and filter immediately
+  const searchInput = document.getElementById('q');
+  if (searchInput) {
+    searchInput.value = searchVal;
+    applyFilters();
+  }
+
+  // Vibrate & copy code automatically for instant CubeInStore paste
+  if (navigator.vibrate) navigator.vibrate(80);
+  copyItemCode(searchVal);
+}
+
+async function openBarcodeScanner() {
+  const modalEl = document.getElementById('scannerModal');
+  const videoEl = document.getElementById('scannerVideo');
+  const statusEl = document.getElementById('scannerStatus');
+  if (!modalEl || !videoEl) return;
+
+  modalEl.addEventListener('hidden.bs.modal', stopBarcodeScanner, { once: true });
+  new bootstrap.Modal(modalEl).show();
+  statusEl.textContent = 'Starting rear camera...';
+
+  try {
+    scannerStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
+      audio: false
+    });
+    videoEl.srcObject = scannerStream;
+    await videoEl.play();
+    statusEl.textContent = 'Aim at any barcode — auto-copies & filters!';
+
+    // Fast native Android Chrome BarcodeDetector
+    if ('BarcodeDetector' in window) {
+      const detector = new BarcodeDetector({
+        formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code', 'itf']
+      });
+      const scanFrame = async () => {
+        if (!scannerStream) return;
+        try {
+          const barcodes = await detector.detect(videoEl);
+          if (barcodes.length > 0 && barcodes[0].rawValue) {
+            handleScannedCode(barcodes[0].rawValue);
+            return;
+          }
+        } catch (e) {}
+        scannerLoopId = requestAnimationFrame(scanFrame);
+      };
+      scannerLoopId = requestAnimationFrame(scanFrame);
+    } else {
+      statusEl.textContent = 'Native BarcodeDetector unsupported in this browser — use Android Chrome.';
+    }
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = 'Camera access denied. Allow camera permission in Chrome Site Settings.';
+  }
+}
+
+function stopBarcodeScanner() {
+  if (scannerLoopId) {
+    cancelAnimationFrame(scannerLoopId);
+    scannerLoopId = null;
+  }
+  if (scannerStream) {
+    scannerStream.getTracks().forEach(t => t.stop());
+    scannerStream = null;
+  }
+}
 
