@@ -414,7 +414,7 @@ function applyFilters() {
 
     const imgUrl = r.img ? String(r.img).trim() : '';
     const imgHtml = imgUrl
-      ? `<img src="${esc(imgUrl)}" alt="${esc(r.product)}" loading="lazy" class="dec-hero-img" onload="checkBlankImg(this)" onerror="handleImgError(this)" onclick="openImgModal('${esc(imgUrl)}', '${esc(r.code)}', '${esc(r.product)}', '${crumbs}')">`
+      ? `<img src="${esc(imgUrl)}" alt="${esc(r.product)}" loading="lazy" class="dec-hero-img" onload="checkBlankImg(this)" onerror="handleImgError(this)" onclick="openImgModal('${esc(imgUrl)}', '${esc(r.code)}', '${esc(r.product)}', '${crumbs}', event)">`
       : NO_IMG_PLACEHOLDER;
 
     const cubePillClass = r.is_zero_stock ? 'dec-pill dec-pill-zero' : 'dec-pill dec-pill-ok';
@@ -422,7 +422,7 @@ function applyFilters() {
 
     return `
       <div class="col-12 col-md-6 col-lg-4">
-        <div class="${cardClass}">
+        <div class="${cardClass}" style="cursor:pointer;" onclick="copyItemCode('${esc(r.code)}', event)">
           <div class="dec-hero-box">
             <span class="dec-dept-badge" style="${deptStyle}">${esc(r.department)}</span>
             <span class="dec-code-tag">#${esc(r.code)}</span>
