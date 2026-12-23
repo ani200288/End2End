@@ -1051,59 +1051,43 @@ async function copyItemCode(code, event) {
   window._copyToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
 }
 // ==========================================
-// INTERACTIVE IN-APP TUTORIAL GUIDE
+// 7-STEP SINGLE-ACTION GIF TUTORIAL
 // ==========================================
 const TUTORIAL_STEPS = [
   {
-    title: '1. Truck Finder & 0-Stock Alerts',
-    html: `
-      <div class="p-3 rounded-4 mb-3" style="background:#EEF0FC; color:#2B3EB4;">
-        <div class="fw-bold mb-1">Find Priority Delivery Items Fast</div>
-        <div class="small text-dark">Select the incoming truck at the top to see every expected item. Cards outlined in <span class="text-danger fw-bold">red</span> have <strong>0 stock</strong> in CubeInStore and need to go straight onto the floor first.</div>
-      </div>
-      <ul class="small text-muted ps-3 mb-0">
-        <li class="mb-2">Tap <strong>0 Stock Only</strong> to filter strictly to out-of-stock shelf items.</li>
-        <li>Use <strong>Filters</strong> to narrow by Department, Family, or Price range.</li>
-      </ul>
-    `
+    title: '1. Select Incoming Truck',
+    gif: 'img/tut-1-truck.gif',
+    desc: 'Use the truck dropdown at the top to switch between recent deliveries.'
   },
   {
-    title: '2. One-Tap Copy & Product Zoom',
-    html: `
-      <div class="p-3 rounded-4 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0;">
-        <div class="fw-bold text-dark mb-1">Tap Card = Copy Code • Tap Photo = Zoom</div>
-        <div class="small text-muted">Tap anywhere on a product row to copy its 7-digit code to your clipboard, then switch to <strong>Cube in store</strong> and tap the code above your keyboard to paste.</div>
-      </div>
-      <ul class="small text-muted ps-3 mb-0">
-        <li class="mb-2">Tap the <strong>product thumbnail</strong> anytime to zoom in and view its full <em>Universe › Sport › Family</em> location path.</li>
-        <li>Watch for the dark confirmation pill at the bottom confirming the copied code.</li>
-      </ul>
-    `
+    title: '2. Spot 0-Stock Items',
+    gif: 'img/tut-2-zerostock.gif',
+    desc: 'Cards outlined in red have 0 stock in CubeInStore. Tap "0 Stock Only" to filter straight to them.'
   },
   {
-    title: '3. Sales Velocity & Stockout Forecast',
-    html: `
-      <div class="p-3 rounded-4 mb-3" style="background:#fef2f2; border:1px solid #fecaca;">
-        <div class="fw-bold text-danger mb-1">Spot Items About to Run Out</div>
-        <div class="small text-dark">Switch to the <strong>Forecast</strong> tab to see estimated daily sales speed calculated across consecutive deliveries.</div>
-      </div>
-      <ul class="small text-muted ps-3 mb-0">
-        <li class="mb-2"><strong>Risk &lt;= 5d</strong> highlights fast-moving products predicted to hit zero stock within 5 days.</li>
-        <li>Use the <strong>Date Pickers</strong> inside Filters to compare specific delivery weeks.</li>
-      </ul>
-    `
+    title: '3. Filter by Department & Family',
+    gif: 'img/tut-3-filters.gif',
+    desc: 'Tap "Filters" to narrow results by your Department, Product Family, or Price.'
   },
   {
-    title: '4. Department Analytics & Home Screen App',
-    html: `
-      <div class="p-3 rounded-4 mb-3" style="background:#ecfdf5; border:1px solid #a7f3d0;">
-        <div class="fw-bold text-success mb-1">Interactive Charts &amp; Full-Screen Mode</div>
-        <div class="small text-dark">Open the <strong>Analytics</strong> tab and tap any bar in <em>Department Revenue</em> to filter charts, or tap a bar in <em>Top 10 Products</em> to inspect details and copy its code.</div>
-      </div>
-      <ul class="small text-muted ps-3 mb-0">
-        <li><strong>Install as an App:</strong> In Chrome, tap <strong>⋮ → Add to Home screen</strong> for full-screen mobile view with a fixed bottom navigation bar.</li>
-      </ul>
-    `
+    title: '4. One-Tap Copy Item Code',
+    gif: 'img/tut-4-copy.gif',
+    desc: 'Tap anywhere on a product card to copy its 7-digit code, then switch to CubeInStore and paste.'
+  },
+  {
+    title: '5. Zoom Photo & Family Path',
+    gif: 'img/tut-5-zoom.gif',
+    desc: 'Tap a product thumbnail to zoom in and see its exact Universe › Sport › Family location.'
+  },
+  {
+    title: '6. Check Stockout Forecast',
+    gif: 'img/tut-6-forecast.gif',
+    desc: 'Open the Forecast tab and tap "Risk <= 5d" to catch fast-selling items before they hit zero.'
+  },
+  {
+    title: '7. Install on Home Screen',
+    gif: 'img/tut-7-install.gif',
+    desc: 'In Chrome, tap ⋮ → "Add to Home screen" for full-screen mode and the animated truck splash.'
   }
 ];
 
@@ -1113,17 +1097,26 @@ function renderTutStep() {
   const step = TUTORIAL_STEPS[currentTutStep];
   document.getElementById('tutStepBadge').textContent = `Step ${currentTutStep + 1} of ${TUTORIAL_STEPS.length}`;
   document.getElementById('tutorialTitle').textContent = step.title;
-  document.getElementById('tutStepContent').innerHTML = step.html;
+  document.getElementById('tutStepDesc').textContent = step.desc;
+
+  const gifWrap = document.getElementById('tutGifWrap');
+  const gifImg = document.getElementById('tutGifImg');
+  if (step.gif) {
+    gifWrap.classList.remove('d-none');
+    gifImg.src = step.gif;
+  } else {
+    gifWrap.classList.add('d-none');
+  }
 
   const dotsEl = document.getElementById('tutDots');
   dotsEl.innerHTML = TUTORIAL_STEPS.map((_, idx) => `
-    <span onclick="goToTutStep(${idx})" style="cursor:pointer; width:${idx === currentTutStep ? '22px' : '8px'}; height:8px; border-radius:999px; background:${idx === currentTutStep ? '#2B3EB4' : '#CBD5E1'}; transition:all 0.2s;"></span>
+    <span onclick="goToTutStep(${idx})" style="cursor:pointer; width:${idx === currentTutStep ? '20px' : '8px'}; height:8px; border-radius:999px; background:${idx === currentTutStep ? '#2B3EB4' : '#CBD5E1'}; transition:all 0.2s;"></span>
   `).join('');
 
   const prevBtn = document.getElementById('tutPrevBtn');
   const nextBtn = document.getElementById('tutNextBtn');
   prevBtn.style.visibility = currentTutStep === 0 ? 'hidden' : 'visible';
-  nextBtn.textContent = currentTutStep === TUTORIAL_STEPS.length - 1 ? 'Got It!' : 'Next';
+  nextBtn.textContent = currentTutStep === TUTORIAL_STEPS.length - 1 ? 'Done!' : 'Next';
 }
 
 function goToTutStep(idx) {
@@ -1150,10 +1143,10 @@ function openTutorialModal() {
   new bootstrap.Modal(document.getElementById('tutorialModal')).show();
 }
 
-// Auto-launch once for first-time floor teammates (after splash screen finishes)
 if (!localStorage.getItem('end3end_tutorial_seen')) {
   setTimeout(() => {
     openTutorialModal();
     localStorage.setItem('end3end_tutorial_seen', 'true');
   }, 1900);
 }
+
