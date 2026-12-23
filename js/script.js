@@ -678,21 +678,21 @@ function applySalesFilters() {
 
   document.getElementById('salesSummary').innerHTML = `
     <div class="col-4">
-      <div class="card kpi-card p-2 p-md-3 border-start border-decathlon border-4">
-        <div class="text-muted small fw-semibold">Multi-Truck Items</div>
-        <div class="fs-4 fw-bold text-decathlon">${filtered.length}</div>
+      <div class="card kpi-card h-100 p-2 p-md-3 border-start border-decathlon border-4 justify-content-between">
+        <div class="text-muted fw-semibold" style="font-size:11px;">Multi-Truck</div>
+        <div class="fs-5 fs-md-4 fw-bold text-decathlon">${filtered.length}</div>
       </div>
     </div>
     <div class="col-4">
-      <div class="card kpi-card p-2 p-md-3 border-start border-danger border-4">
-        <div class="text-danger small fw-semibold">Stockout Risk (&lt;= 5d)</div>
-        <div class="fs-4 fw-bold text-danger">${urgentCount}</div>
+      <div class="card kpi-card h-100 p-2 p-md-3 border-start border-danger border-4 justify-content-between">
+        <div class="text-danger fw-semibold" style="font-size:11px;">Risk (&lt;= 5d)</div>
+        <div class="fs-5 fs-md-4 fw-bold text-danger">${urgentCount}</div>
       </div>
     </div>
     <div class="col-4">
-      <div class="card kpi-card p-2 p-md-3 border-start border-success border-4">
-        <div class="text-success small fw-semibold">Est. Revenue (${totalEstUnits} sold)</div>
-        <div class="fs-4 fw-bold text-success">€${totalEstRev.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+      <div class="card kpi-card h-100 p-2 p-md-3 border-start border-success border-4 justify-content-between">
+        <div class="text-success fw-semibold" style="font-size:11px;">Rev (${totalEstUnits} sold)</div>
+        <div class="fs-5 fs-md-4 fw-bold text-success text-nowrap">€${Math.round(totalEstRev).toLocaleString()}</div>
       </div>
     </div>
   `;
