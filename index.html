@@ -6,7 +6,7 @@
   <title>End3End Ballymun</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" type="image/png" href="img/favicon.jpeg">
+  <link rel="icon" type="image/jpeg" href="img/favicon.jpeg">
   <link rel="apple-touch-icon" href="img/favicon.jpeg">
   <style>
     .flatpickr-day.has-truck {
@@ -30,6 +30,14 @@
       background: #2B3EB4;
       color: #fff;
     }
+    /* Hide scrollbar on mobile swipeable sort pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body>
@@ -44,56 +52,55 @@
           <small id="summary" class="text-white-50">Connecting to database...</small>
         </div>
       </div>
-      <div class="d-flex gap-2 mt-2 mt-sm-0 align-items-center">
-        <button type="button" class="btn btn-nav-refresh btn-sm fw-bold shadow-sm" onclick="loadTrucks()">Refresh</button>
-        <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none" onclick="deleteSelectedTruck()">Delete Truck</button>
-        <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none" onclick="clearAllDatabase()">Clear All</button>
-        <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold" onclick="handleAdminAuthClick()">Admin</button>
+      <div class="d-flex flex-wrap gap-1 gap-sm-2 mt-2 mt-sm-0 align-items-center">
+        <button type="button" class="btn btn-nav-refresh btn-sm fw-bold shadow-sm text-nowrap px-2 px-sm-3" onclick="loadTrucks()">Refresh</button>
+        <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none text-nowrap px-2 px-sm-3" onclick="deleteSelectedTruck()">Delete Truck</button>
+        <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none text-nowrap px-2 px-sm-3" onclick="clearAllDatabase()">Clear All</button>
+        <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold text-nowrap px-2 px-sm-3" onclick="handleAdminAuthClick()">Admin</button>
       </div>
     </div>
   </nav>
 
-
   <!-- Main Content -->
   <main class="container-fluid px-3 px-md-4 app-container">
 
-    <!-- View Mode Switcher Tabs -->
-    <ul class="nav nav-pills mb-3 gap-2" id="viewTabs">
-      <li class="nav-item">
-        <button type="button" class="nav-link active fw-bold rounded-pill px-4" onclick="switchView('truck', this)">
-          Stock per Delivery Truck
+    <!-- Compact 3-Column View Mode Switcher Tabs -->
+    <div class="row g-1 g-md-2 mb-3" id="viewTabs">
+      <div class="col-4">
+        <button type="button" class="nav-link active w-100 text-center fw-bold rounded-pill py-2 px-2 small text-truncate" onclick="switchView('truck', this)">
+          Truck Stock
         </button>
-      </li>
-      <li class="nav-item">
-        <button type="button" class="nav-link fw-bold rounded-pill px-4" onclick="switchView('sales', this)">
-          Sales &amp; Stockout Forecast 
+      </div>
+      <div class="col-4">
+        <button type="button" class="nav-link w-100 text-center fw-bold rounded-pill py-2 px-2 small text-truncate" onclick="switchView('sales', this)">
+          Forecast
         </button>
-      </li>
-      <li class="nav-item">
-        <button type="button" class="nav-link fw-bold rounded-pill px-4" onclick="switchView('analytics', this)">
+      </div>
+      <div class="col-4">
+        <button type="button" class="nav-link w-100 text-center fw-bold rounded-pill py-2 px-2 small text-truncate" onclick="switchView('analytics', this)">
           Analytics
         </button>
-      </li>
-    </ul>
+      </div>
+    </div>
 
     <!-- KPI Summary Cards (Truck Stock Finder) -->
     <section aria-label="Stock Overview" class="row g-2 g-md-3 mb-3">
       <div class="col-4">
-        <div class="card kpi-card p-2 p-md-3 border-start border-decathlon border-4">
-          <div class="text-muted small fw-semibold"># Of Products Shown</div>
-          <div id="kpiTotal" class="fs-4 fw-bold text-decathlon">0</div>
+        <div class="card kpi-card h-100 p-2 p-md-3 border-start border-decathlon border-4 justify-content-between">
+          <div class="text-muted fw-semibold" style="font-size: 11px;">Items Shown</div>
+          <div id="kpiTotal" class="fs-5 fs-md-4 fw-bold text-decathlon">0</div>
         </div>
       </div>
       <div class="col-4">
-        <div class="card kpi-card p-2 p-md-3 border-start border-danger border-4">
-          <div class="text-danger small fw-semibold">Products with 0 Stock in CubeInStore</div>
-          <div id="kpiZero" class="fs-4 fw-bold text-danger">0</div>
+        <div class="card kpi-card h-100 p-2 p-md-3 border-start border-danger border-4 justify-content-between">
+          <div class="text-danger fw-semibold" style="font-size: 11px;">0 in CubeInStore</div>
+          <div id="kpiZero" class="fs-5 fs-md-4 fw-bold text-danger">0</div>
         </div>
       </div>
       <div class="col-4">
-        <div class="card kpi-card p-2 p-md-3 border-start border-dark border-4">
-          <div class="text-muted small fw-semibold">Quantity In Truck</div>
-          <div id="kpiExpected" class="fs-4 fw-bold text-dark">0</div>
+        <div class="card kpi-card h-100 p-2 p-md-3 border-start border-dark border-4 justify-content-between">
+          <div class="text-muted fw-semibold" style="font-size: 11px;">Qty In Truck</div>
+          <div id="kpiExpected" class="fs-5 fs-md-4 fw-bold text-dark">0</div>
         </div>
       </div>
     </section>
@@ -133,18 +140,18 @@
           </div>
         </div>
 
-        <div class="col-12 col-md-8 d-flex flex-wrap gap-2 justify-content-md-end mt-2 mt-md-0">
-          <button id="btnZero" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleZero()">Out Of Stock Items Only (0)</button>
-          <button type="button" class="btn btn-sort btn-pill active-sort" onclick="sortBy('sort_stock', true, this)">Stock: Low to High</button>
-          <button type="button" class="btn btn-sort btn-pill" onclick="sortBy('price_num', false, this)">Price: High to Low</button>
-          <button type="button" class="btn btn-sort btn-pill" onclick="sortBy('price_num', true, this)">Price: Low to High</button>
+        <div class="col-12 col-md-8 d-flex flex-nowrap flex-md-wrap overflow-x-auto no-scrollbar gap-2 justify-content-md-end mt-2 mt-md-0 pb-1">
+          <button id="btnZero" type="button" class="btn btn-outline-danger btn-pill text-nowrap flex-shrink-0" onclick="toggleZero()">Out Of Stock Items Only (0)</button>
+          <button type="button" class="btn btn-sort btn-pill active-sort text-nowrap flex-shrink-0" onclick="sortBy('sort_stock', true, this)">Stock: Low to High</button>
+          <button type="button" class="btn btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortBy('price_num', false, this)">Price: High to Low</button>
+          <button type="button" class="btn btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortBy('price_num', true, this)">Price: Low to High</button>
         </div>
       </div>
     </section>
 
     <!-- Product Grid (Truck Stock Finder) -->
     <section aria-label="Product Results">
-      <div id="tb" class="row g-4 mb-5"></div>
+      <div id="tb" class="row g-3 g-md-4 mb-5"></div>
     </section>
 
     <!-- Sales Velocity & Stockout Forecast Tab -->
@@ -175,19 +182,19 @@
             </div>
           </div>
 
-          <div class="col-12 d-flex flex-wrap gap-2 justify-content-md-end mt-2">
-            <button type="button" class="btn btn-outline-secondary btn-pill" onclick="resetSalesDates()">All Dates</button>
-            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleUrgent()">Risk &lt;= 5d (0)</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill active-sort" onclick="sortSalesBy('daysLeft', true, this)">Stockout: Soonest</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High to Low</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High to Low</button>
-            <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High to Low</button>
-            <button type="button" class="btn btn-outline-secondary btn-pill admin-only d-none" onclick="clearForecastData()">Clear Forecast Data</button>
+          <div class="col-12 d-flex flex-nowrap flex-md-wrap overflow-x-auto no-scrollbar gap-2 justify-content-md-end mt-2 pb-1">
+            <button type="button" class="btn btn-outline-secondary btn-pill text-nowrap flex-shrink-0" onclick="resetSalesDates()">All Dates</button>
+            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill text-nowrap flex-shrink-0" onclick="toggleUrgent()">Risk &lt;= 5d (0)</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill active-sort text-nowrap flex-shrink-0" onclick="sortSalesBy('daysLeft', true, this)">Stockout: Soonest</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High to Low</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High to Low</button>
+            <button type="button" class="btn btn-sales-sort btn-sort btn-pill text-nowrap flex-shrink-0" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High to Low</button>
+            <button type="button" class="btn btn-outline-secondary btn-pill admin-only d-none text-nowrap flex-shrink-0" onclick="clearForecastData()">Clear Forecast Data</button>
           </div>
         </div>
       </div>
 
-      <div id="salesGrid" class="row g-4"></div>
+      <div id="salesGrid" class="row g-3 g-md-4"></div>
     </section>
 
     <!-- Dedicated Analytics Tab -->
@@ -329,6 +336,6 @@
 
   <script src="js/bootstrap.bundle.min.js"></script>
   <script src="js/chart.umd.min.js"></script>
-  <script src="js/script.js?v=7"></script>
+  <script src="js/script.js?v=8"></script>
 </body>
 </html>
