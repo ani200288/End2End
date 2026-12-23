@@ -20,7 +20,7 @@
         <button type="button" class="btn btn-nav-refresh btn-sm fw-bold shadow-sm" onclick="loadTrucks()">Refresh</button>
         <button type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold admin-only d-none" onclick="deleteSelectedTruck()">Delete Truck</button>
         <button type="button" class="btn btn-danger btn-nav-outline btn-sm fw-semibold admin-only d-none" onclick="clearAllDatabase()">Clear All</button>
-        <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold" onclick="handleAdminAuthClick()">🔒 Admin</button>
+        <button id="btnAdminAuth" type="button" class="btn btn-outline-light btn-nav-outline btn-sm fw-semibold" onclick="handleAdminAuthClick()">Admin</button>
       </div>
     </div>
   </nav>
@@ -147,13 +147,13 @@
           </div>
 
           <div class="col-12 d-flex flex-wrap gap-2 justify-content-md-end mt-2">
-            <button type="button" class="btn btn-outline-secondary btn-pill" onclick="resetSalesDates()">📅 All Dates</button>
-            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleUrgent()">⚠️ Risk ≤ 5d (0)</button>
+            <button type="button" class="btn btn-outline-secondary btn-pill" onclick="resetSalesDates()">All Dates</button>
+            <button id="btnUrgent" type="button" class="btn btn-outline-danger btn-pill" onclick="toggleUrgent()">Risk ≤ 5d (0)</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill active-sort" onclick="sortSalesBy('daysLeft', true, this)">Stockout: Soonest</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('estRevenue', false, this)">Revenue: High → Low</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('dailyRate', false, this)">Sold/Day: High → Low</button>
             <button type="button" class="btn btn-sales-sort btn-sort btn-pill" onclick="sortSalesBy('totalSold', false, this)">Total Sold: High → Low</button>
-            <button type="button" class="btn btn-outline-secondary btn-pill admin-only d-none" onclick="clearForecastData()">🗑️ Clear Forecast Data</button>
+            <button type="button" class="btn btn-outline-secondary btn-pill admin-only d-none" onclick="clearForecastData()">Clear Forecast Data</button>
           </div>
         </div>
       </div>
