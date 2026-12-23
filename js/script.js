@@ -954,3 +954,30 @@ function renderAnalyticsTab() {
 
 updateAdminUI();
 loadTrucks();
+
+// Detect installed PWA mode (Android + iOS)
+const isStandaloneApp =
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
+
+if (isStandaloneApp) {
+  document.documentElement.classList.add('is-app-mode');
+}
+
+// Capture Android Chrome's native install prompt
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const installBtn = document.getElementById('btnInstallApp');
+  if (installBtn && !isStandaloneApp) installBtn.classList.remove('d-none');
+});
+
+async function promptInstallApp() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById('btnInstallApp')?.classList.add('d-none');
+}
+
