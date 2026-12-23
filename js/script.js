@@ -121,7 +121,7 @@ function checkBlankImg(imgEl) {
 }
 
 const DEPT_PALETTES = [
-  { bg: '#eef2ff', text: '#3643ba' },
+  { bg: '#eef2ff', text: '#2B3EB4' },
   { bg: '#ecfdf5', text: '#047857' },
   { bg: '#f0f9ff', text: '#0369a1' },
   { bg: '#fffbeb', text: '#b45309' },
@@ -845,7 +845,7 @@ function renderAnalyticsTab() {
       datasets: [{
         label: 'Est. Revenue (€)',
         data: sortedDepts.map(([, rev]) => Number(rev.toFixed(2))),
-        backgroundColor: sortedDepts.map(([name]) => (dept && name === dept) ? '#10b981' : '#3643BA'),
+        backgroundColor: sortedDepts.map(([name]) => (dept && name === dept) ? '#10b981' : '#2B3EB4'),
         borderRadius: 6
       }]
     },
