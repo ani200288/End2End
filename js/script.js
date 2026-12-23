@@ -340,6 +340,20 @@ function sortBy(key, asc, btnEl) {
   applyFilters();
 }
 
+function resetTruckFilters() {
+  document.getElementById('deptSelect').value = '';
+  document.getElementById('q').value = '';
+  document.getElementById('minP').value = '';
+  document.getElementById('maxP').value = '';
+  onlyZero = false;
+  const zeroBtn = document.getElementById('btnZero');
+  if (zeroBtn) {
+    zeroBtn.classList.remove('btn-danger');
+    zeroBtn.classList.add('btn-outline-danger');
+  }
+  onDeptChange();
+}
+
 function applyFilters() {
   const truck = document.getElementById('truckSelect').value;
   const dept = document.getElementById('deptSelect').value;
@@ -347,6 +361,14 @@ function applyFilters() {
   const fam = document.getElementById('famFilter').value;
   const minP = parseFloat(document.getElementById('minP').value);
   const maxP = parseFloat(document.getElementById('maxP').value);
+
+  const activeTruckFilters = [dept, fam, onlyZero, !isNaN(minP), !isNaN(maxP)].filter(Boolean).length;
+  const truckFilterBtn = document.getElementById('btnToggleTruckFilters');
+  if (truckFilterBtn) {
+    truckFilterBtn.textContent = activeTruckFilters ? `Filters (${activeTruckFilters})` : 'Filters';
+    truckFilterBtn.classList.toggle('btn-primary', activeTruckFilters > 0);
+    truckFilterBtn.classList.toggle('btn-outline-primary', activeTruckFilters === 0);
+  }
 
   const deptScoped = dept ? currentItems.filter(i => i.department === dept) : currentItems;
   const totalZeroInScope = deptScoped.filter(i => i.is_zero_stock).length;
