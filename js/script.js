@@ -1202,9 +1202,6 @@ if (!localStorage.getItem('end3end_tutorial_seen')) {
   }, 1900);
 }
 
-// ==========================================
-// ITEM STOCK HISTORY CHART MODAL
-// ==========================================
 function openItemHistoryChart(code, event) {
   if (event) event.stopPropagation();
   const item = allForecasts.find(f => String(f.code) === String(code));
@@ -1215,7 +1212,7 @@ function openItemHistoryChart(code, event) {
   badge.style.cssText = `${getDeptStyle(item.department)} font-size:11px;`;
 
   document.getElementById('histModalTitle').textContent = `#${item.code} — ${item.product}`;
-  document.getElementById('histModalSub').textContent = `Time vs. Quantity across ${item.snapshots} truck snapshots (~${item.dailyRate.toFixed(1)} sold/day)`;
+  document.getElementById('histModalSub').textContent = `Total Stock vs. Time across ${item.snapshots} snapshots (~${item.dailyRate.toFixed(1)} sold/day)`;
 
   if (itemHistoryChartInstance) itemHistoryChartInstance.destroy();
   itemHistoryChartInstance = new Chart(document.getElementById('itemHistoryChart'), {
@@ -1224,24 +1221,35 @@ function openItemHistoryChart(code, event) {
       labels: item.points.map(p => p.date),
       datasets: [
         {
-          label: 'CubeInStore Stock',
-          data: item.points.map(p => p.stock),
+          label: 'Total Stock',
+          data: item.points.map(p => Math.max(p.stock, 0) + p.truck),
           borderColor: '#2B3EB4',
           backgroundColor: 'rgba(43, 62, 180, 0.12)',
-          borderWidth: 2.5,
+          borderWidth: 3,
           pointRadius: 4,
           pointBackgroundColor: '#2B3EB4',
           fill: true,
           tension: 0.25
         },
         {
-          label: 'Incoming Truck (+)',
+          label: 'CubeInStore',
+          data: item.points.map(p => p.stock),
+          borderColor: '#0284c7',
+          backgroundColor: '#0284c7',
+          borderDash: new Array(4, 4),
+          borderWidth: 2,
+          pointRadius: 3,
+          fill: false,
+          tension: 0.25
+        },
+        {
+          label: 'In Truck (+)',
           data: item.points.map(p => p.truck),
           borderColor: '#10b981',
           backgroundColor: '#10b981',
-          borderDash: new Array(5, 5),
+          borderDash: new Array(2, 4),
           borderWidth: 2,
-          pointRadius: 4,
+          pointRadius: 3,
           fill: false,
           tension: 0.2
         }
