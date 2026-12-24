@@ -654,6 +654,12 @@ async function loadSalesForecast() {
         return `${dt}: ${u.stockNum} (+${u.expectedNum})`;
       }).join(' -> ');
 
+        const points = uniqueTrucks.map(u => ({
+        date: new Date(u.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        stock: u.stockNum,
+        truck: u.expectedNum
+      }));
+
       forecasts.push({
         code,
         product: latest.product,
@@ -672,9 +678,10 @@ async function loadSalesForecast() {
         availableNow,
         daysLeft,
         trail,
+        points,
         estRevenue: totalSold * (Number(latest.price_num) || 0)
       });
-    }
+
 
     allForecasts = forecasts;
 
