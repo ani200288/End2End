@@ -177,7 +177,7 @@
       </div>
     </section>
 
-    <!-- Always-Visible Search + Collapsible Filter Drawer (Truck Stock Finder) -->
+        <!-- Always-Visible Search + Collapsible Filter Drawer (Truck Stock Finder) -->
     <section aria-label="Filters and Sorting" class="mb-3">
       <div class="d-flex gap-2 align-items-center mb-2">
         <input id="q" type="search" class="form-control form-control-sm rounded-pill px-3 shadow-sm" aria-label="Search products" placeholder="Search code, product, family..." oninput="applyFilters()">
@@ -194,10 +194,13 @@
                 <option value="">Loading trucks...</option>
               </select>
             </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-4 d-flex gap-1">
               <select id="deptSelect" class="form-select form-select-sm fw-semibold" aria-label="Select Department" onchange="onDeptChange()">
                 <option value="">All Departments</option>
               </select>
+              <button id="btnDeleteDept" type="button" class="btn btn-outline-danger btn-sm fw-semibold admin-only d-none text-nowrap px-2" onclick="deleteSelectedDepartment()" title="Delete selected department from this truck">
+                Del Dept
+              </button>
             </div>
             <div class="col-12 col-md-4">
               <select id="famFilter" class="form-select form-select-sm fw-medium" aria-label="Select Family" onchange="applyFilters()">
@@ -229,6 +232,7 @@
         </div>
       </div>
     </section>
+
 
     <!-- Product Grid (Truck Stock Finder) -->
     <section aria-label="Product Results">
