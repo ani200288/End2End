@@ -874,7 +874,7 @@ async function openProductDetail(item) {
     : NO_IMG_PLACEHOLDER;
 
   document.getElementById('detailTitle').textContent = item.product;
-  document.getElementById('detailCrumbs').textContent = item.crumbs || '';
+  document.getElementById('detailCrumbs').innerHTML = item.crumbs || '';
   document.getElementById('detailRev').textContent = `€${item.estRevenue.toFixed(2)} (${item.totalSold} sold)`;
   document.getElementById('detailSpeed').textContent = `~${item.dailyRate.toFixed(1)} sold/day`;
   document.getElementById('detailPool').textContent = `${item.availableNow} (Store: ${item.currentStock} + Truck: ${item.incomingTruck})`;
@@ -887,7 +887,16 @@ async function openProductDetail(item) {
       : `Out in ~${item.daysLeft.toFixed(1)} days`;
   daysEl.className = item.daysLeft <= 5 ? 'fw-bold text-danger' : item.daysLeft <= 14 ? 'fw-bold text-warning' : 'fw-bold text-success';
 
-  document.getElementById('detailTrail').textContent = item.trail;
+  const trendBtn = document.getElementById('detailTrendBtn');
+  if (trendBtn) {
+    trendBtn.innerHTML = `
+      <svg xmlns="http://w3.org" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/>
+      </svg>
+      Stock Trend (${item.snapshots} snapshots)
+    `;
+    trendBtn.onclick = (e) => openItemHistoryChart(item.code, e);
+  }
 
   const copyBtn = document.getElementById('detailCopyBtn');
   const copyCode = async () => {
@@ -905,6 +914,7 @@ async function openProductDetail(item) {
   new bootstrap.Modal(document.getElementById('productDetailModal')).show();
   await copyCode();
 }
+
 
 function renderAnalyticsTab() {
   if (typeof Chart === 'undefined') return;
