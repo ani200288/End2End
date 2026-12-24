@@ -305,7 +305,16 @@ async function onTruckChange() {
   if (!truck) return;
   document.getElementById('tb').innerHTML = '<div class="col-12 text-center py-5 text-muted">Loading truck items...</div>';
 
-  currentItems = await sbFetchAll(`truck_items?truck_number=eq.${encodeURIComponent(truck)}&order=sort_stock.asc`);
+  const rawItems = await sbFetchAll(`truck_items?truck_number=eq.${encodeURIComponent(truck)}&order=created_at.desc`);
+
+  // Keep only the most recent scrape snapshot per product code so re-scraping never duplicates cards
+  const latestByCode = new Map();
+  for (const item of rawItems) {
+    if (!latestByCode.has(item.code)) {
+      latestByCode.set(item.code, item);
+    }
+  }
+  currentItems = Array.from(latestByCode.values()).sort((a, b) => (Number(a.sort_stock) || 0) - (Number(b.sort_stock) || 0));
 
   const depts = [...new Set(currentItems.map(i => i.department).filter(Boolean))].sort();
   const deptSel = document.getElementById('deptSelect');
