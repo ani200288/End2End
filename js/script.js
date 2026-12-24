@@ -1276,3 +1276,78 @@ function openItemHistoryChart(code, event) {
 
   new bootstrap.Modal(document.getElementById('historyChartModal')).show();
 }
+// ==========================================
+// MODERN CUSTOM DROPDOWN ENHANCER
+// ==========================================
+function enhanceSelect(selectId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+
+  let wrap = sel.parentElement.querySelector(`.dec-select-wrap[data-for="${selectId}"]`);
+  if (!wrap) {
+    sel.classList.add('d-none');
+    wrap = document.createElement('div');
+    wrap.className = 'dec-select-wrap';
+    wrap.dataset.for = selectId;
+    wrap.innerHTML = `
+      <button type="button" class="dec-select-btn" aria-haspopup="listbox">
+        <span class="dec-select-label text-truncate"></span>
+        <svg class="dec-select-chevron" xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+        </svg>
+      </button>
+      <div class="dec-select-menu no-scrollbar" role="listbox"></div>
+    `;
+    sel.insertAdjacentElement('afterend', wrap);
+
+    const btn = wrap.querySelector('.dec-select-btn');
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const wasOpen = wrap.classList.contains('open');
+      document.querySelectorAll('.dec-select-wrap.open').forEach(w => w.classList.remove('open'));
+      if (!wasOpen) wrap.classList.add('open');
+    };
+  }
+
+  const syncOptions = () => {
+    const options = Array.from(sel.options);
+    const currentOpt = options.find(o => o.value === sel.value) || options[0];
+    wrap.querySelector('.dec-select-label').textContent = currentOpt ? currentOpt.textContent : 'Select...';
+
+    const menu = wrap.querySelector('.dec-select-menu');
+    menu.innerHTML = options.map(opt => {
+      const isSelected = opt.value === sel.value;
+      return `
+        <button type="button" class="dec-select-item ${isSelected ? 'active' : ''}" data-val="${esc(opt.value)}">
+          <span class="text-truncate">${esc(opt.textContent)}</span>
+          ${isSelected ? '<span class="dec-select-check">✓</span>' : ''}
+        </button>
+      `;
+    }).join('');
+
+    menu.querySelectorAll('.dec-select-item').forEach(itemBtn => {
+      itemBtn.onclick = (e) => {
+        e.stopPropagation();
+        sel.value = itemBtn.dataset.val;
+        wrap.classList.remove('open');
+        syncOptions();
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+    });
+  };
+
+  syncOptions();
+
+  // Auto-sync whenever options or value change dynamically
+  if (!sel._decObserver) {
+    sel._decObserver = new MutationObserver(syncOptions);
+    sel._decObserver.observe(sel, { childList: true, subtree: true, attributes: true });
+    sel.addEventListener('change', syncOptions);
+  }
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.dec-select-wrap.open').forEach(w => w.classList.remove('open'));
+});
+
+['truckSelect', 'deptSelect', 'famFilter', 'salesDeptSelect', 'analyticsDeptSelect'].forEach(enhanceSelect);
