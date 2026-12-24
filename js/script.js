@@ -592,14 +592,13 @@ async function loadSalesForecast() {
     const forecasts = [];
 
     for (const [code, history] of byCode.entries()) {
-      const uniqueTrucks = [];
-      const seenTrucks = new Set();
+      // Keep the latest scrape per truck + calendar day so Day 1 vs Day 2 of the same truck compares cleanly
+      const byDayKey = new Map();
       for (const h of history) {
-        if (!seenTrucks.has(h.truck_number)) {
-          seenTrucks.add(h.truck_number);
-          uniqueTrucks.push(h);
-        }
+        const dayKey = `${h.truck_number}_${toLocalYMD(h.created_at)}`;
+        byDayKey.set(dayKey, h);
       }
+      const uniqueTrucks = Array.from(byDayKey.values());
 
       if (uniqueTrucks.length < 2) continue;
 
@@ -669,6 +668,7 @@ async function loadSalesForecast() {
     if (grid) grid.innerHTML = '<div class="col-12 text-center py-5 text-danger">Failed to load sales forecast data.</div>';
   }
 }
+
 
 function toggleUrgent() {
   onlyUrgent = !onlyUrgent;
