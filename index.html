@@ -460,6 +460,26 @@
       </div>
     </div>
   </div>
+  <!-- Product Stock History Graph Modal -->
+  <div class="modal fade" id="historyChartModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-1">
+          <div>
+            <span id="histDeptBadge" class="badge rounded-pill px-2 py-1 fw-bold mb-1" style="font-size: 11px;">Department</span>
+            <h6 id="histModalTitle" class="modal-title fw-bold text-dark mb-0">Stock History</h6>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <div class="small text-muted mb-2" id="histModalSub">Time vs. Store Stock &amp; Incoming Truck Quantity</div>
+          <div style="position: relative; height: 240px; width: 100%;">
+            <canvas id="itemHistoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="js/bootstrap.bundle.min.js"></script>
   <script src="js/chart.umd.min.js"></script>
