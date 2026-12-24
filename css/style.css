@@ -431,3 +431,108 @@ body {
     display: none !important;
   }
 }
+/* ==========================================
+   MODERN CUSTOM DROPDOWNS (DECATHLON THEME)
+   ========================================== */
+.dec-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.dec-select-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dec-select-btn:hover,
+.dec-select-wrap.open .dec-select-btn {
+  border-color: #2B3EB4;
+  box-shadow: 0 0 0 3px rgba(43, 62, 180, 0.12);
+}
+
+.dec-select-chevron {
+  width: 16px;
+  height: 16px;
+  color: #2B3EB4;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.dec-select-wrap.open .dec-select-chevron {
+  transform: rotate(180deg);
+}
+
+.dec-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 220px;
+  max-height: 270px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+  z-index: 1060;
+  display: none;
+}
+
+.dec-select-wrap.open .dec-select-menu {
+  display: block;
+  animation: decDropdownFade 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes decDropdownFade {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dec-select-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.dec-select-item:hover {
+  background: #f1f5f9;
+}
+
+.dec-select-item.active {
+  background: #EEF0FC;
+  color: #2B3EB4;
+  font-weight: 700;
+}
+
+.dec-select-check {
+  color: #2B3EB4;
+  font-weight: 800;
+  font-size: 13px;
+}
