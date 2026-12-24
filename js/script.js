@@ -28,6 +28,7 @@ let salesSort = { key: 'daysLeft', asc: true };
 let deptChartInstance = null;
 let healthChartInstance = null;
 let topProdChartInstance = null;
+let itemHistoryChartInstance = null;
 
 let truckDateSet = new Set();
 let fromPicker = null;
@@ -148,7 +149,6 @@ function openImgModal(src, code, product, crumbs, event) {
   document.getElementById('modalCrumbs').textContent = crumbs;
   new bootstrap.Modal(document.getElementById('imgModal')).show();
 }
-
 
 async function switchView(view, btnEl) {
   activeView = view;
@@ -275,7 +275,7 @@ async function loadTrucks() {
   const summaryEl = document.getElementById('summary');
   const truckSel = document.getElementById('truckSelect');
   try {
-    const rows = await sbFetchAll('truck_items?select=truck_number,created_at&is_archived=eq.false&order=created_at.desc');
+    const rows = await sbFetchAll('truck_items?select=truck_number,created_at&is_archived=eq.false&order=created_at.desc,id.desc');
     const seen = new Map();
     for (const r of rows) {
       if (!seen.has(r.truck_number)) seen.set(r.truck_number, r.created_at);
@@ -349,7 +349,6 @@ async function onTruckChange() {
 
   onDeptChange();
 }
-
 
 function onDeptChange() {
   const dept = document.getElementById('deptSelect').value;
@@ -585,7 +584,7 @@ async function loadSalesForecast() {
     const fromVal = document.getElementById('salesFromDate')?.value || '';
     const toVal = document.getElementById('salesToDate')?.value || '';
 
-    let queryPath = 'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&exclude_from_forecast=eq.false&order=created_at.asc';
+    let queryPath = 'truck_items?select=code,product,department,universe,sport,family,sub_family,price,price_num,expected,stock,img,truck_number,created_at&exclude_from_forecast=eq.false&order=created_at.asc,id.asc';
 
     if (fromVal) {
       const startIso = new Date(`${fromVal}T00:00:00`).toISOString();
@@ -654,7 +653,7 @@ async function loadSalesForecast() {
         return `${dt}: ${u.stockNum} (+${u.expectedNum})`;
       }).join(' -> ');
 
-        const points = uniqueTrucks.map(u => ({
+      const points = uniqueTrucks.map(u => ({
         date: new Date(u.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
         stock: u.stockNum,
         truck: u.expectedNum
@@ -681,7 +680,7 @@ async function loadSalesForecast() {
         points,
         estRevenue: totalSold * (Number(latest.price_num) || 0)
       });
-
+    }
 
     allForecasts = forecasts;
 
@@ -692,7 +691,7 @@ async function loadSalesForecast() {
       depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
     if (prevDept && depts.includes(prevDept)) deptSel.value = prevDept;
 
-    ();
+    applySalesFilters();
     if (activeView === 'analytics') {
       populateAnalyticsDepts();
       renderAnalyticsTab();
@@ -703,23 +702,22 @@ async function loadSalesForecast() {
   }
 }
 
-
 function toggleUrgent() {
   onlyUrgent = !onlyUrgent;
   const btn = document.getElementById('btnUrgent');
   btn.classList.toggle('btn-danger', onlyUrgent);
   btn.classList.toggle('btn-outline-danger', !onlyUrgent);
-  ();
+  applySalesFilters();
 }
 
 function sortSalesBy(key, asc, btnEl) {
   salesSort = { key, asc };
   document.querySelectorAll('.btn-sales-sort').forEach(b => b.classList.remove('active-sort'));
   if (btnEl) btnEl.classList.add('active-sort');
-  ();
+  applySalesFilters();
 }
 
-function () {
+function applySalesFilters() {
   const dept = document.getElementById('salesDeptSelect').value;
   const q = document.getElementById('salesSearch').value.toLowerCase().trim();
 
@@ -799,12 +797,12 @@ function () {
 
     const imgUrl = f.img ? String(f.img).trim() : '';
     const imgHtml = imgUrl
-      ? `<img src="${esc(imgUrl)}" alt="${esc(f.product)}" loading="lazy" class="dec-hero-img" onload="checkBlankImg(this)" onerror="handleImgError(this)" onclick="openImgModal('${esc(imgUrl)}', '${esc(f.code)}', '${esc(f.product)}', '${f.crumbs}')">`
+      ? `<img src="${esc(imgUrl)}" alt="${esc(f.product)}" loading="lazy" class="dec-hero-img" onload="checkBlankImg(this)" onerror="handleImgError(this)" onclick="openImgModal('${esc(imgUrl)}', '${esc(f.code)}', '${esc(f.product)}', '${f.crumbs}', event)">`
       : NO_IMG_PLACEHOLDER;
 
     return `
       <div class="col-12 col-md-6 col-lg-4">
-        <div class="dec-card ${isUrgent ? 'dec-card-zero' : ''}">
+        <div class="dec-card ${isUrgent ? 'dec-card-zero' : ''}" style="cursor:pointer;" onclick="copyItemCode('${esc(f.code)}', event)">
           <div class="dec-hero-box">
             <span class="dec-dept-badge" style="${getDeptStyle(f.department)}">${esc(f.department)}</span>
             <span class="dec-code-tag">#${esc(f.code)}</span>
@@ -819,8 +817,15 @@ function () {
               <span class="small fw-bold text-decathlon">~${f.dailyRate.toFixed(1)} sold/day</span>
             </div>
 
-            <div class="small text-muted bg-light rounded px-2 py-1 mb-3" style="font-size: 11px;">
-              ${esc(f.trail)}
+            <div class="mb-3">
+              <button type="button" class="btn btn-sm w-100 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2"
+                style="background:#EEF0FC; color:#2B3EB4; font-size:12px;"
+                onclick="openItemHistoryChart('${esc(f.code)}', event)">
+                <svg xmlns="http://w3.org" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/>
+                </svg>
+                Stock Trend (${f.snapshots} snapshots)
+              </button>
             </div>
 
             <div class="dec-footer pt-2 border-top">
@@ -1057,13 +1062,6 @@ async function promptInstallApp() {
   deferredInstallPrompt = null;
   document.getElementById('btnInstallApp')?.classList.add('d-none');
 }
-async function promptInstallApp() {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  document.getElementById('btnInstallApp')?.classList.add('d-none');
-}
 
 async function copyItemCode(code, event) {
   if (event) event.stopPropagation();
@@ -1093,6 +1091,7 @@ async function copyItemCode(code, event) {
   clearTimeout(window._copyToastTimer);
   window._copyToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
 }
+
 // ==========================================
 // 7-STEP SINGLE-ACTION GIF TUTORIAL
 // ==========================================
@@ -1192,8 +1191,10 @@ if (!localStorage.getItem('end3end_tutorial_seen')) {
     localStorage.setItem('end3end_tutorial_seen', 'true');
   }, 1900);
 }
-let itemHistoryChartInstance = null;
 
+// ==========================================
+// ITEM STOCK HISTORY CHART MODAL
+// ==========================================
 function openItemHistoryChart(code, event) {
   if (event) event.stopPropagation();
   const item = allForecasts.find(f => String(f.code) === String(code));
