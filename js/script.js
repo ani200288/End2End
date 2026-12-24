@@ -220,6 +220,27 @@ async function deleteSelectedTruck() {
   }
 }
 
+async function deleteSelectedDepartment() {
+  if (!adminToken) return alert('Admin login required.');
+  const truck = document.getElementById('truckSelect').value;
+  const dept = document.getElementById('deptSelect').value;
+  if (!truck) return alert('No truck selected.');
+  if (!dept) return alert('Select a specific department from the dropdown first.');
+  if (!confirm(`Delete all "${dept}" items from Truck ${truck}?`)) return;
+
+  try {
+    await sbFetch(
+      `truck_items?truck_number=eq.${encodeURIComponent(truck)}&department=eq.${encodeURIComponent(dept)}`,
+      { method: 'DELETE' }
+    );
+    await onTruckChange();
+    if (activeView === 'sales' || activeView === 'analytics') await loadSalesForecast();
+  } catch (err) {
+    alert(err.message || 'Failed to delete department — check Admin permissions.');
+    console.error(err);
+  }
+}
+
 async function clearAllDatabase() {
   if (!adminToken) return alert('Admin login required.');
   if (!confirm('Are you sure you want to delete ALL trucks and items from the database?')) return;
