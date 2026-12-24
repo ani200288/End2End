@@ -1229,7 +1229,7 @@ function openItemHistoryChart(code, event) {
           data: item.points.map(p => p.truck),
           borderColor: '#10b981',
           backgroundColor: '#10b981',
-          borderDash:,
+          borderDash: new Array(5, 5),
           borderWidth: 2,
           pointRadius: 4,
           fill: false,
