@@ -692,7 +692,7 @@ async function loadSalesForecast() {
       depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
     if (prevDept && depts.includes(prevDept)) deptSel.value = prevDept;
 
-    applySalesFilters();
+    ();
     if (activeView === 'analytics') {
       populateAnalyticsDepts();
       renderAnalyticsTab();
@@ -709,17 +709,17 @@ function toggleUrgent() {
   const btn = document.getElementById('btnUrgent');
   btn.classList.toggle('btn-danger', onlyUrgent);
   btn.classList.toggle('btn-outline-danger', !onlyUrgent);
-  applySalesFilters();
+  ();
 }
 
 function sortSalesBy(key, asc, btnEl) {
   salesSort = { key, asc };
   document.querySelectorAll('.btn-sales-sort').forEach(b => b.classList.remove('active-sort'));
   if (btnEl) btnEl.classList.add('active-sort');
-  applySalesFilters();
+  ();
 }
 
-function applySalesFilters() {
+function () {
   const dept = document.getElementById('salesDeptSelect').value;
   const q = document.getElementById('salesSearch').value.toLowerCase().trim();
 
@@ -1191,4 +1191,69 @@ if (!localStorage.getItem('end3end_tutorial_seen')) {
     openTutorialModal();
     localStorage.setItem('end3end_tutorial_seen', 'true');
   }, 1900);
+}
+let itemHistoryChartInstance = null;
+
+function openItemHistoryChart(code, event) {
+  if (event) event.stopPropagation();
+  const item = allForecasts.find(f => String(f.code) === String(code));
+  if (!item || !item.points) return;
+
+  const badge = document.getElementById('histDeptBadge');
+  badge.textContent = item.department || 'Other';
+  badge.style.cssText = `${getDeptStyle(item.department)} font-size:11px;`;
+
+  document.getElementById('histModalTitle').textContent = `#${item.code} — ${item.product}`;
+  document.getElementById('histModalSub').textContent = `Time vs. Quantity across ${item.snapshots} truck snapshots (~${item.dailyRate.toFixed(1)} sold/day)`;
+
+  if (itemHistoryChartInstance) itemHistoryChartInstance.destroy();
+  itemHistoryChartInstance = new Chart(document.getElementById('itemHistoryChart'), {
+    type: 'line',
+    data: {
+      labels: item.points.map(p => p.date),
+      datasets: [
+        {
+          label: 'CubeInStore Stock',
+          data: item.points.map(p => p.stock),
+          borderColor: '#2B3EB4',
+          backgroundColor: 'rgba(43, 62, 180, 0.12)',
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: '#2B3EB4',
+          fill: true,
+          tension: 0.25
+        },
+        {
+          label: 'Incoming Truck (+)',
+          data: item.points.map(p => p.truck),
+          borderColor: '#10b981',
+          backgroundColor: '#10b981',
+          borderDash:,
+          borderWidth: 2,
+          pointRadius: 4,
+          fill: false,
+          tension: 0.2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { precision: 0 },
+          grid: { color: '#f1f5f9' }
+        },
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  new bootstrap.Modal(document.getElementById('historyChartModal')).show();
 }
